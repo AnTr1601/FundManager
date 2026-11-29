@@ -116,5 +116,37 @@ export function runPortsContract(
         (await ports.funds.getByPublicToken(rotated.publicToken))?.id,
       ).toBe(fund.id);
     });
+
+    // --- Đối soát tự động: dedup + hàng chờ ---
+    it("funds.listAll trả về mọi quỹ đã tạo", async () => {
+      await makeFundWithMember(ports);
+      await ports.funds.create({ ownerId: ACTOR, name: "Quỹ 2" });
+      expect((await ports.funds.listAll()).length).toBe(2);
+    });
+
+    it("reconciliation: chống trùng theo externalRef", async () => {
+      expect(await ports.reconciliation.isProcessed("tx1")).toBe(false);
+      await ports.reconciliation.markProcessed("tx1");
+      expect(await ports.reconciliation.isProcessed("tx1")).toBe(true);
+    });
+
+    it("reconciliation: thêm/liệt kê/lấy/xóa pending", async () => {
+      const { fund } = await makeFundWithMember(ports);
+      const p = await ports.reconciliation.addPending({
+        externalRef: "tx2",
+        amount: 50_000,
+        content: "ND la",
+        fundId: fund.id,
+        reason: "Không khớp tên",
+        receivedAt: new Date("2026-11-20T00:00:00Z"),
+      });
+      expect((await ports.reconciliation.listPending()).length).toBe(1);
+      expect((await ports.reconciliation.getPending(p.id))?.externalRef).toBe(
+        "tx2",
+      );
+      await ports.reconciliation.resolvePending(p.id);
+      expect(await ports.reconciliation.getPending(p.id)).toBeNull();
+      expect(await ports.reconciliation.listPending()).toEqual([]);
+    });
   });
 }

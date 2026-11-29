@@ -66,7 +66,7 @@ export function MemberQR({ items }: { items: Item[] }) {
             setSelId(e.target.value);
             setCopied(false);
           }}
-          className="w-full rounded-lg border border-foreground/15 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="input"
         >
           {items.map((i) => (
             <option key={i.id} value={i.id}>
@@ -100,14 +100,14 @@ export function MemberQR({ items }: { items: Item[] }) {
             <button
               type="button"
               onClick={download}
-              className="rounded-md border border-foreground/15 px-3 py-1 hover:bg-foreground/5"
+              className="btn btn-ghost btn-sm"
             >
               Lưu ảnh QR
             </button>
             <button
               type="button"
               onClick={copyContent}
-              className="rounded-md border border-foreground/15 px-3 py-1 hover:bg-foreground/5"
+              className="btn btn-ghost btn-sm"
             >
               {copied ? "Đã sao chép" : "Sao chép nội dung"}
             </button>

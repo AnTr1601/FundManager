@@ -8,6 +8,7 @@ import type {
   MemberId,
   TxnId,
   UserId,
+  PendingReconciliation,
 } from "@/domain/types";
 import { DomainError } from "@/domain/errors";
 import { assertValidAmount } from "@/domain/money";
@@ -22,6 +23,7 @@ import type {
   NewFund,
   FundPatch,
   NewTransaction,
+  NewPending,
   TxnPatch,
   TxnQuery,
 } from "@/ports";
@@ -88,6 +90,8 @@ export function createInMemoryPorts(opts: InMemoryOptions = {}): AppPorts {
   const transactions = new Map<TxnId, Transaction>();
   const auditLogs: AuditLog[] = [];
   let auditSeq = 0;
+  const processedRefs = new Set<string>();
+  const pendings = new Map<string, PendingReconciliation>();
 
   function requireFund(id: FundId): Fund {
     const f = funds.get(id);
@@ -170,6 +174,9 @@ export function createInMemoryPorts(opts: InMemoryOptions = {}): AppPorts {
             : { ...f, publicToken: tokens.secureToken() };
         funds.set(id, updated);
         return updated;
+      },
+      async listAll() {
+        return [...funds.values()];
       },
     },
 
@@ -290,6 +297,8 @@ export function createInMemoryPorts(opts: InMemoryOptions = {}): AppPorts {
           createdAt: clock.now(),
           updatedAt: null,
           attachments,
+          source: input.source ?? "manual",
+          externalRef: input.externalRef ?? null,
         };
         transactions.set(txn.id, txn);
         appendAudit(txn, "create", null, actorId);
@@ -331,6 +340,40 @@ export function createInMemoryPorts(opts: InMemoryOptions = {}): AppPorts {
       async signedUrl(storagePath) {
         // In-memory: trả lại chính đường dẫn (UI giai đoạn đầu chỉ cần placeholder).
         return storagePath;
+      },
+    },
+
+    reconciliation: {
+      async isProcessed(externalRef) {
+        return processedRefs.has(externalRef);
+      },
+      async markProcessed(externalRef) {
+        processedRefs.add(externalRef);
+      },
+      async addPending(input: NewPending) {
+        const pending: PendingReconciliation = {
+          id: ids.uuid(),
+          externalRef: input.externalRef,
+          amount: input.amount,
+          content: input.content,
+          fundId: input.fundId,
+          reason: input.reason,
+          receivedAt: input.receivedAt,
+          createdAt: clock.now(),
+        };
+        pendings.set(pending.id, pending);
+        return pending;
+      },
+      async listPending() {
+        return [...pendings.values()].sort(
+          (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+        );
+      },
+      async getPending(id) {
+        return pendings.get(id) ?? null;
+      },
+      async resolvePending(id) {
+        pendings.delete(id);
       },
     },
 

@@ -13,39 +13,41 @@ export default async function FundsPage() {
   const funds = await listMyFundsWithBalance(ports, user.id);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <section className="space-y-4">
-        <h1 className="text-xl font-bold tracking-tight">Quỹ của tôi</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Quỹ của tôi</h1>
 
         {funds.length === 0 ? (
-          <p className="text-foreground/60">
+          <div className="card p-6 text-center text-muted-foreground">
             Bạn chưa có quỹ nào. Tạo quỹ đầu tiên ở dưới.
-          </p>
+          </div>
         ) : (
-          <ul className="divide-y divide-foreground/10 rounded-lg border border-foreground/10">
+          <ul className="grid gap-3 sm:grid-cols-2">
             {funds.map(({ fund, totals }) => (
-              <li
-                key={fund.id}
-                className="flex items-center justify-between gap-4 px-4 py-3"
-              >
+              <li key={fund.id}>
                 <a
                   href={`/funds/${fund.id}`}
-                  className="min-w-0 flex-1 hover:underline"
+                  className="card flex h-full flex-col gap-3 p-4 transition hover:border-brand hover:shadow-md"
                 >
-                  <p className="truncate font-medium">{fund.name}</p>
-                  {fund.description && (
-                    <p className="truncate text-sm text-foreground/50">
-                      {fund.description}
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{fund.name}</p>
+                    {fund.description && (
+                      <p className="truncate text-sm text-muted-foreground">
+                        {fund.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="mt-auto">
+                    <span className="text-xs text-muted-foreground">Số dư</span>
+                    <p
+                      className={`text-lg font-bold tabular-nums ${
+                        totals.balance < 0 ? "text-danger" : "text-foreground"
+                      }`}
+                    >
+                      {formatMoney(totals.balance)}
                     </p>
-                  )}
+                  </div>
                 </a>
-                <span
-                  className={`shrink-0 font-semibold tabular-nums ${
-                    totals.balance < 0 ? "text-red-600" : "text-foreground"
-                  }`}
-                >
-                  {formatMoney(totals.balance)}
-                </span>
               </li>
             ))}
           </ul>
@@ -54,7 +56,9 @@ export default async function FundsPage() {
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">Tạo quỹ mới</h2>
-        <CreateFundForm />
+        <div className="card p-5">
+          <CreateFundForm />
+        </div>
       </section>
     </div>
   );

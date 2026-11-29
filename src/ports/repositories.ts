@@ -10,8 +10,10 @@ import type {
   Vnd,
   TxnType,
   TxnStatus,
+  TxnSource,
   PaymentMethod,
   ExpenseCategory,
+  PendingReconciliation,
 } from "@/domain/types";
 import type { TxnEditPatch } from "@/domain/transaction-rules";
 
@@ -60,6 +62,8 @@ export interface FundRepository {
   update(id: FundId, patch: FundPatch): Promise<Fund>;
   /** Sinh token mới cho link thành viên/công khai; token cũ mất hiệu lực ngay (FR-14.4). */
   rotateToken(id: FundId, which: "member" | "public"): Promise<Fund>;
+  /** Mọi quỹ — dùng cho đối soát tự động (khớp theo tiền tố, không theo chủ sở hữu). */
+  listAll(): Promise<Fund[]>;
 }
 
 // ---- Thành viên ----
@@ -122,6 +126,8 @@ export interface NewTransaction {
   noReceiptReason?: string | null;
   txnDate: string;
   attachments?: { storagePath: string; sizeBytes: number }[];
+  source?: TxnSource; // mặc định 'manual'
+  externalRef?: string | null; // mã giao dịch ngân hàng (đối soát)
 }
 
 export type TxnPatch = TxnEditPatch;
@@ -141,4 +147,27 @@ export interface FundUnitOfWork {
     reason: string,
     actorId: UserId,
   ): Promise<Transaction>;
+}
+
+// ---- Đối soát tự động (US-22/FR-20) ----
+
+export interface NewPending {
+  externalRef: string;
+  amount: Vnd;
+  content: string;
+  fundId: FundId | null;
+  reason: string;
+  receivedAt: Date;
+}
+
+export interface ReconciliationRepository {
+  /** Đã xử lý giao dịch ngân hàng này chưa (chống trùng theo externalRef). */
+  isProcessed(externalRef: string): Promise<boolean>;
+  markProcessed(externalRef: string): Promise<void>;
+  /** Lưu một giao dịch chưa khớp để thủ quỹ duyệt. */
+  addPending(input: NewPending): Promise<PendingReconciliation>;
+  listPending(): Promise<PendingReconciliation[]>;
+  getPending(id: string): Promise<PendingReconciliation | null>;
+  /** Xóa khỏi hàng chờ sau khi đã duyệt/bỏ qua. */
+  resolvePending(id: string): Promise<void>;
 }

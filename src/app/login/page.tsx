@@ -24,29 +24,39 @@ export default async function LoginPage({
   }
 
   return (
-    <main className="mx-auto flex max-w-md flex-1 flex-col justify-center gap-6 px-6 py-16">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">Đăng nhập</h1>
-        <p className="text-sm text-foreground/60">
-          Giai đoạn phát triển: chọn một thủ quỹ giả lập để vào khu quản trị.
-          Bản chính thức sẽ đăng nhập bằng Google.
-        </p>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-16">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <span
+          aria-hidden
+          className="grid h-12 w-12 place-items-center rounded-2xl bg-brand text-xl font-bold text-brand-foreground shadow-sm"
+        >
+          Q
+        </span>
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight">Quỹ Minh Bạch</h1>
+          <p className="text-sm text-muted-foreground">
+            Chọn một thủ quỹ (bản thử) để vào khu quản trị. Bản chính thức sẽ
+            đăng nhập bằng Google.
+          </p>
+        </div>
       </div>
 
-      <form action={login}>
+      <form action={login} className="card space-y-2 p-4">
         <input type="hidden" name="next" value={dest} />
         <fieldset className="space-y-2">
-          <legend className="sr-only">Chọn thủ quỹ giả lập</legend>
+          <legend className="mb-1 px-1 text-xs font-medium text-muted-foreground">
+            Thủ quỹ giả lập
+          </legend>
           {DEV_USERS.map((u) => (
             <button
               key={u.id}
               type="submit"
               name="userId"
               value={u.id}
-              className="flex w-full items-center justify-between rounded-lg border border-foreground/15 px-4 py-3 text-left transition hover:border-foreground/40 hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="flex w-full items-center justify-between rounded-xl border border-border px-4 py-3 text-left transition hover:border-brand hover:bg-muted"
             >
               <span className="font-medium">{u.email}</span>
-              <span aria-hidden className="text-foreground/40">
+              <span aria-hidden className="text-brand">
                 →
               </span>
             </button>
