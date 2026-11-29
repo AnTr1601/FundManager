@@ -8,6 +8,7 @@ import type {
   TransactionRepository,
   AuditLogRepository,
   FundUnitOfWork,
+  ReconciliationRepository,
 } from "./repositories";
 import type { Clock, IdGenerator, TokenGenerator } from "./services";
 import type { StoragePort } from "./storage";
@@ -20,6 +21,7 @@ export interface AppPorts {
   auditLogs: AuditLogRepository;
   uow: FundUnitOfWork;
   storage: StoragePort;
+  reconciliation: ReconciliationRepository;
   clock: Clock;
   ids: IdGenerator;
   tokens: TokenGenerator;

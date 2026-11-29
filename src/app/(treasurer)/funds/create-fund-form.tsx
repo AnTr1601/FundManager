@@ -6,8 +6,7 @@ import type { CreateFundState } from "./fund-form-state";
 
 const initialState: CreateFundState = { status: "idle" };
 
-const fieldClass =
-  "w-full rounded-lg border border-foreground/15 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 aria-[invalid=true]:border-red-500";
+const fieldClass = "input";
 
 export function CreateFundForm() {
   const [state, action, pending] = useActionState(
@@ -93,15 +92,11 @@ export function CreateFundForm() {
       </div>
 
       <div className="flex items-center gap-3" aria-live="polite">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-lg bg-foreground px-4 py-2 font-medium text-background transition disabled:opacity-50"
-        >
+        <button type="submit" disabled={pending} className="btn btn-primary">
           {pending ? "Đang tạo…" : "Tạo quỹ"}
         </button>
         {state.status === "success" && (
-          <span className="text-sm text-green-600">Đã tạo quỹ.</span>
+          <span className="text-sm font-medium text-success">Đã tạo quỹ.</span>
         )}
       </div>
     </form>

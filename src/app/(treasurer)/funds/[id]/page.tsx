@@ -95,7 +95,7 @@ export default async function FundDetailPage({
           <h1 className="text-xl font-bold tracking-tight">{fund.name}</h1>
           <span
             className={`text-lg font-semibold tabular-nums ${
-              totals.balance < 0 ? "text-red-600" : "text-foreground"
+              totals.balance < 0 ? "text-danger" : "text-foreground"
             }`}
           >
             Số dư: {formatMoney(totals.balance)}
@@ -114,7 +114,7 @@ export default async function FundDetailPage({
       {added !== undefined && (
         <p
           role="status"
-          className="rounded-lg border border-green-500/40 bg-green-500/10 px-4 py-2 text-sm text-green-700"
+          className="rounded-lg border border-green-500/40 bg-green-500/10 px-4 py-2 text-sm text-success"
         >
           Đã thêm {added} thành viên
           {skipped && Number(skipped) > 0
@@ -127,14 +127,14 @@ export default async function FundDetailPage({
       {saved === "bank" && (
         <p
           role="status"
-          className="rounded-lg border border-green-500/40 bg-green-500/10 px-4 py-2 text-sm text-green-700"
+          className="rounded-lg border border-green-500/40 bg-green-500/10 px-4 py-2 text-sm text-success"
         >
           Đã lưu tài khoản ngân hàng.
         </p>
       )}
 
       {/* ---- Tài khoản nhận tiền (VietQR) ---- */}
-      <section className="space-y-4">
+      <section className="card space-y-4 p-5">
         <h2 className="text-lg font-semibold">Tài khoản nhận tiền (VietQR)</h2>
         <form
           action={updateFundBankAction}
@@ -152,7 +152,7 @@ export default async function FundDetailPage({
               required
               inputMode="numeric"
               placeholder="VD: 970436 (Vietcombank)"
-              className="w-full rounded-lg border border-foreground/15 bg-transparent px-3 py-2"
+              className="input"
             />
           </div>
           <div className="space-y-1">
@@ -167,7 +167,7 @@ export default async function FundDetailPage({
               name="bankAccountNumber"
               defaultValue={fund.bankAccountNumber ?? ""}
               required
-              className="w-full rounded-lg border border-foreground/15 bg-transparent px-3 py-2"
+              className="input"
             />
           </div>
           <div className="space-y-1">
@@ -183,7 +183,7 @@ export default async function FundDetailPage({
               defaultValue={fund.bankAccountName ?? ""}
               required
               maxLength={100}
-              className="w-full rounded-lg border border-foreground/15 bg-transparent px-3 py-2"
+              className="input"
             />
           </div>
           <div className="space-y-1">
@@ -200,13 +200,13 @@ export default async function FundDetailPage({
               defaultValue={fund.transferPrefix ?? ""}
               maxLength={20}
               placeholder="VD: QUY12A1"
-              className="w-full rounded-lg border border-foreground/15 bg-transparent px-3 py-2"
+              className="input"
             />
           </div>
           <div className="sm:col-span-2">
             <button
               type="submit"
-              className="rounded-lg bg-foreground px-4 py-2 font-medium text-background"
+              className="btn btn-primary"
             >
               Lưu tài khoản
             </button>
@@ -227,7 +227,7 @@ export default async function FundDetailPage({
       </section>
 
       {/* ---- Ghi khoản thu ---- */}
-      <section className="space-y-3">
+      <section className="card space-y-4 p-5">
         <h2 className="text-lg font-semibold">Ghi khoản thu</h2>
         {incomeMembers.length === 0 ? (
           <p className="text-foreground/60">
@@ -243,7 +243,7 @@ export default async function FundDetailPage({
       </section>
 
       {/* ---- Ghi khoản chi ---- */}
-      <section className="space-y-3">
+      <section className="card space-y-4 p-5">
         <h2 className="text-lg font-semibold">Ghi khoản chi</h2>
         <ExpenseForm
           fundId={fund.id}
@@ -254,7 +254,7 @@ export default async function FundDetailPage({
       </section>
 
       {/* ---- Giao dịch ---- */}
-      <section className="space-y-3">
+      <section className="card space-y-4 p-5">
         <h2 className="text-lg font-semibold">
           Giao dịch{" "}
           <span className="text-sm font-normal text-foreground/50">
@@ -264,7 +264,7 @@ export default async function FundDetailPage({
         {transactions.length === 0 ? (
           <p className="text-foreground/60">Chưa có giao dịch nào.</p>
         ) : (
-          <ul className="divide-y divide-foreground/10 rounded-lg border border-foreground/10">
+          <ul className="divide-y divide-border rounded-xl border border-border">
             {transactions.map((t) => {
               const voided = t.status === "voided";
               const who =
@@ -299,8 +299,8 @@ export default async function FundDetailPage({
                         voided
                           ? "text-foreground/40 line-through"
                           : t.type === "expense"
-                            ? "text-red-600"
-                            : "text-green-700"
+                            ? "text-danger"
+                            : "text-success"
                       }`}
                     >
                       {t.type === "income" ? "+" : "−"}
@@ -329,7 +329,7 @@ export default async function FundDetailPage({
                               step={1}
                               defaultValue={t.amount}
                               required
-                              className="block w-32 rounded-md border border-foreground/15 bg-transparent px-2 py-1"
+                              className="block w-32 rounded-md border border-border bg-surface px-2 py-1"
                             />
                           </label>
                           <label className="text-xs">
@@ -340,7 +340,7 @@ export default async function FundDetailPage({
                               defaultValue={t.txnDate}
                               max={today}
                               required
-                              className="block rounded-md border border-foreground/15 bg-transparent px-2 py-1"
+                              className="block rounded-md border border-border bg-surface px-2 py-1"
                             />
                           </label>
                           {t.type === "expense" && (
@@ -351,7 +351,7 @@ export default async function FundDetailPage({
                                   name="purpose"
                                   defaultValue={t.purpose ?? ""}
                                   maxLength={200}
-                                  className="block rounded-md border border-foreground/15 bg-transparent px-2 py-1"
+                                  className="block rounded-md border border-border bg-surface px-2 py-1"
                                 />
                               </label>
                               <label className="text-xs">
@@ -359,7 +359,7 @@ export default async function FundDetailPage({
                                 <select
                                   name="category"
                                   defaultValue={t.category ?? "other"}
-                                  className="block rounded-md border border-foreground/15 bg-transparent px-2 py-1"
+                                  className="block rounded-md border border-border bg-surface px-2 py-1"
                                 >
                                   {EXPENSE_CATEGORIES.map((c) => (
                                     <option key={c.value} value={c.value}>
@@ -376,12 +376,12 @@ export default async function FundDetailPage({
                               name="note"
                               defaultValue={t.note ?? ""}
                               maxLength={500}
-                              className="block rounded-md border border-foreground/15 bg-transparent px-2 py-1"
+                              className="block rounded-md border border-border bg-surface px-2 py-1"
                             />
                           </label>
                           <button
                             type="submit"
-                            className="rounded-md bg-foreground px-3 py-1 text-background"
+                            className="btn btn-primary btn-sm"
                           >
                             Lưu
                           </button>
@@ -389,7 +389,7 @@ export default async function FundDetailPage({
                       </details>
 
                       <details className="min-w-0">
-                        <summary className="cursor-pointer text-red-600">
+                        <summary className="cursor-pointer text-danger">
                           Hủy
                         </summary>
                         <form
@@ -405,12 +405,12 @@ export default async function FundDetailPage({
                               required
                               minLength={5}
                               maxLength={200}
-                              className="block w-64 rounded-md border border-foreground/15 bg-transparent px-2 py-1"
+                              className="block w-64 rounded-md border border-border bg-surface px-2 py-1"
                             />
                           </label>
                           <button
                             type="submit"
-                            className="rounded-md bg-red-600 px-3 py-1 text-white"
+                            className="btn btn-danger btn-sm"
                           >
                             Xác nhận hủy
                           </button>
@@ -426,7 +426,7 @@ export default async function FundDetailPage({
       </section>
 
       {/* ---- Nhật ký thay đổi ---- */}
-      <section className="space-y-3">
+      <section className="card space-y-4 p-5">
         <h2 className="text-lg font-semibold">
           Nhật ký thay đổi{" "}
           <span className="text-sm font-normal text-foreground/50">
@@ -436,7 +436,7 @@ export default async function FundDetailPage({
         {audit.length === 0 ? (
           <p className="text-foreground/60">Chưa có thay đổi nào.</p>
         ) : (
-          <ul className="divide-y divide-foreground/10 rounded-lg border border-foreground/10 text-sm">
+          <ul className="divide-y divide-border rounded-xl border border-border text-sm">
             {audit.map((a) => (
               <li
                 key={a.id}
@@ -457,7 +457,7 @@ export default async function FundDetailPage({
       </section>
 
       {/* ---- Thành viên ---- */}
-      <section className="space-y-3">
+      <section className="card space-y-4 p-5">
         <h2 className="text-lg font-semibold">
           Thành viên{" "}
           <span className="text-sm font-normal text-foreground/50">
@@ -470,7 +470,7 @@ export default async function FundDetailPage({
             Chưa có thành viên. Dán danh sách tên ở dưới.
           </p>
         ) : (
-          <ul className="divide-y divide-foreground/10 rounded-lg border border-foreground/10">
+          <ul className="divide-y divide-border rounded-xl border border-border">
             {members.map((m) => (
               <li
                 key={m.id}
@@ -527,7 +527,7 @@ export default async function FundDetailPage({
                   <input type="hidden" name="memberId" value={m.id} />
                   <button
                     type="submit"
-                    className="rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-500/10"
+                    className="rounded-md px-2 py-1 text-sm text-danger hover:bg-red-500/10"
                   >
                     Xóa
                   </button>
@@ -539,7 +539,7 @@ export default async function FundDetailPage({
       </section>
 
       {/* ---- Thêm thành viên ---- */}
-      <section className="space-y-3">
+      <section className="card space-y-4 p-5">
         <h2 className="text-lg font-semibold">Thêm thành viên</h2>
         <form action={addMembersAction} className="space-y-3">
           <input type="hidden" name="fundId" value={fund.id} />
@@ -552,7 +552,7 @@ export default async function FundDetailPage({
               name="names"
               rows={5}
               placeholder={"Nguyễn An\nTrần Bình\nLê Chi"}
-              className="w-full rounded-lg border border-foreground/15 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="input"
             />
           </div>
           <label className="flex items-center gap-2 text-sm">
@@ -561,7 +561,7 @@ export default async function FundDetailPage({
           </label>
           <button
             type="submit"
-            className="rounded-lg bg-foreground px-4 py-2 font-medium text-background"
+            className="btn btn-primary"
           >
             Thêm thành viên
           </button>

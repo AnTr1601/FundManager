@@ -19,21 +19,30 @@ export default async function TreasurerLayout({
 
   return (
     <div className="min-h-full">
-      <header className="flex items-center justify-between border-b border-foreground/10 px-6 py-3">
-        <span className="font-semibold">Quỹ Minh Bạch</span>
-        <div className="flex items-center gap-3 text-sm">
-          <span className="text-foreground/60">{user.email}</span>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="rounded-md border border-foreground/15 px-3 py-1 transition hover:bg-foreground/5"
+      <header className="sticky top-0 z-10 border-b border-border bg-surface/85 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3">
+          <a href="/funds" className="flex items-center gap-2">
+            <span
+              aria-hidden
+              className="grid h-7 w-7 place-items-center rounded-lg bg-brand font-bold text-brand-foreground"
             >
-              Đăng xuất
-            </button>
-          </form>
+              Q
+            </span>
+            <span className="font-semibold tracking-tight">Quỹ Minh Bạch</span>
+          </a>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="hidden text-muted-foreground sm:inline">
+              {user.email}
+            </span>
+            <form action={logout}>
+              <button type="submit" className="btn btn-ghost btn-sm">
+                Đăng xuất
+              </button>
+            </form>
+          </div>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-6 py-8">{children}</main>
+      <main className="mx-auto max-w-3xl px-5 py-8">{children}</main>
     </div>
   );
 }

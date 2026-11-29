@@ -15,6 +15,8 @@ export type Vnd = number;
 export type TxnType = "income" | "expense";
 export type PaymentMethod = "transfer" | "cash";
 export type TxnStatus = "active" | "voided";
+/** Nguồn ghi giao dịch: thủ quỹ nhập tay hay đối soát tự động từ ngân hàng. */
+export type TxnSource = "manual" | "bank";
 
 export type ExpenseCategory =
   | "food" // Ăn uống
@@ -77,6 +79,8 @@ export interface Transaction {
   createdAt: Date;
   updatedAt: Date | null;
   attachments: Attachment[]; // ≤ 3
+  source: TxnSource; // 'manual' (thủ quỹ nhập) | 'bank' (đối soát tự động)
+  externalRef: string | null; // mã giao dịch ngân hàng (nếu từ đối soát)
 }
 
 export type AuditAction = "create" | "update" | "void";
@@ -89,5 +93,20 @@ export interface AuditLog {
   oldData: unknown | null; // null nếu create
   newData: unknown;
   actorId: UserId;
+  createdAt: Date;
+}
+
+/**
+ * Giao dịch ngân hàng đến chưa khớp được tự động (US-22/FR-20) — chờ thủ quỹ
+ * duyệt: gán quỹ/thành viên để tạo khoản thu, hoặc bỏ qua.
+ */
+export interface PendingReconciliation {
+  id: string;
+  externalRef: string; // mã giao dịch ngân hàng (chống trùng)
+  amount: Vnd;
+  content: string; // nội dung chuyển khoản gốc
+  fundId: FundId | null; // quỹ đoán được (nếu khớp tiền tố nhưng mơ hồ thành viên)
+  reason: string; // vì sao chưa tự khớp
+  receivedAt: Date; // thời điểm ngân hàng ghi nhận
   createdAt: Date;
 }
