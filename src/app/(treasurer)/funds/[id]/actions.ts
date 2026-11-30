@@ -20,6 +20,11 @@ import {
   type AttachmentInput,
 } from "@/application/transactions";
 import { updateFundBank } from "@/application/funds";
+import {
+  ingestBankTransaction,
+  resolvePendingAsIncome,
+  dismissPending,
+} from "@/application/reconciliation";
 import { DomainError } from "@/domain/errors";
 import type { AppPorts } from "@/ports";
 import type { FundId, MemberId, TxnId } from "@/domain/types";
@@ -232,6 +237,66 @@ export async function voidTxnAction(formData: FormData): Promise<void> {
   if (error) redirect(`/funds/${fundId}?err=${encodeURIComponent(error)}`);
   revalidatePath(`/funds/${fundId}`);
   redirect(`/funds/${fundId}`);
+}
+
+export async function simulateBankTransferAction(
+  formData: FormData,
+): Promise<void> {
+  const fundId = String(formData.get("fundId") ?? "");
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  const ports = getPorts();
+
+  const content = String(formData.get("content") ?? "");
+  const amount = Math.round(Number(formData.get("amount") ?? 0));
+  if (!Number.isFinite(amount) || amount <= 0) {
+    redirect(`/funds/${fundId}?err=${encodeURIComponent("Số tiền không hợp lệ.")}`);
+  }
+
+  const result = await ingestBankTransaction(ports, {
+    externalRef: `sim-${Date.now()}`,
+    amount,
+    content,
+  });
+  revalidatePath(`/funds/${fundId}`);
+  redirect(`/funds/${fundId}?recon=${result.outcome}`);
+}
+
+export async function resolvePendingAction(formData: FormData): Promise<void> {
+  const fundId = String(formData.get("fundId") ?? "");
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  const ports = getPorts();
+  const pendingId = String(formData.get("pendingId") ?? "");
+  const memberId = String(formData.get("memberId") ?? "") as MemberId;
+
+  let error: string | null = null;
+  try {
+    await resolvePendingAsIncome(ports, user.id, pendingId, memberId);
+  } catch (e) {
+    error = messageOf(e);
+  }
+  if (error) redirect(`/funds/${fundId}?err=${encodeURIComponent(error)}`);
+  revalidatePath(`/funds/${fundId}`);
+  redirect(`/funds/${fundId}?recon=resolved`);
+}
+
+export async function dismissPendingAction(formData: FormData): Promise<void> {
+  const fundId = String(formData.get("fundId") ?? "");
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  const ports = getPorts();
+  const pendingId = String(formData.get("pendingId") ?? "");
+
+  let error: string | null = null;
+  try {
+    await dismissPending(ports, user.id, pendingId);
+  } catch (e) {
+    error = messageOf(e);
+  }
+  if (error) redirect(`/funds/${fundId}?err=${encodeURIComponent(error)}`);
+  revalidatePath(`/funds/${fundId}`);
+  redirect(`/funds/${fundId}?recon=dismissed`);
 }
 
 export async function updateFundBankAction(formData: FormData): Promise<void> {
