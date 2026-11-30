@@ -17,6 +17,7 @@ import { methodLabel, categoryLabel, EXPENSE_CATEGORIES } from "@/lib/labels";
 import { IncomeForm } from "./income-form";
 import { ExpenseForm } from "./expense-form";
 import { MemberQR } from "./member-qr";
+import { listPendingForOwner } from "@/application/reconciliation";
 import {
   addMembersAction,
   renameMemberAction,
@@ -25,6 +26,9 @@ import {
   updateFundBankAction,
   editTxnAction,
   voidTxnAction,
+  simulateBankTransferAction,
+  resolvePendingAction,
+  dismissPendingAction,
 } from "./actions";
 
 const AUDIT_LABEL: Record<AuditAction, string> = {
@@ -65,6 +69,10 @@ export default async function FundDetailPage({
   const defaultCategory = await lastExpenseCategory(ports, fund.id);
   const qr = await buildMemberQRs(ports, fund.id);
   const audit = await listAuditLog(ports, fund.id);
+  const pending = (await listPendingForOwner(ports, user.id)).filter(
+    (p) => p.fundId === fund.id || p.fundId === null,
+  );
+  const activeMembers = members.filter((m) => m.isActive);
   const today = ports.clock.today();
   const memberNames = new Map(members.map((m) => [m.id, m.name]));
   const txnWho = new Map(
@@ -81,6 +89,15 @@ export default async function FundDetailPage({
   const added = firstStr(sp.added);
   const skipped = firstStr(sp.skipped);
   const saved = firstStr(sp.saved);
+  const recon = firstStr(sp.recon);
+
+  const RECON_MSG: Record<string, string> = {
+    matched: "Đã tự ghi khoản thu khớp được.",
+    pending: "Giao dịch chưa khớp — đã đưa vào hàng chờ đối soát.",
+    duplicate: "Giao dịch đã xử lý trước đó (bỏ qua).",
+    resolved: "Đã duyệt và ghi khoản thu.",
+    dismissed: "Đã bỏ qua mục chờ.",
+  };
 
   return (
     <div className="space-y-8">
@@ -130,6 +147,14 @@ export default async function FundDetailPage({
           className="rounded-lg border border-green-500/40 bg-green-500/10 px-4 py-2 text-sm text-success"
         >
           Đã lưu tài khoản ngân hàng.
+        </p>
+      )}
+      {recon && RECON_MSG[recon] && (
+        <p
+          role="status"
+          className="rounded-lg border border-brand/40 bg-brand/10 px-4 py-2 text-sm"
+        >
+          {RECON_MSG[recon]}
         </p>
       )}
 
@@ -226,6 +251,113 @@ export default async function FundDetailPage({
         </div>
       </section>
 
+      {/* ---- Chờ đối soát ---- */}
+      <section className="card space-y-4 p-5">
+        <h2 className="text-lg font-semibold">
+          Chờ đối soát{" "}
+          <span className="text-sm font-normal text-muted-foreground">
+            ({pending.length})
+          </span>
+        </h2>
+        {pending.length === 0 ? (
+          <p className="text-muted-foreground">
+            Không có giao dịch nào chờ đối soát.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border rounded-xl border border-border">
+            {pending.map((p) => (
+              <li key={p.id} className="space-y-2 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-mono text-sm">
+                    {p.content || "(không có nội dung)"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatMoney(p.amount)} · {p.reason}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-end gap-2">
+                  <form
+                    action={resolvePendingAction}
+                    className="flex flex-wrap items-end gap-2"
+                  >
+                    <input type="hidden" name="fundId" value={fund.id} />
+                    <input type="hidden" name="pendingId" value={p.id} />
+                    <label className="text-xs">
+                      Gán cho thành viên
+                      <select
+                        name="memberId"
+                        required
+                        defaultValue=""
+                        className="block rounded-md border border-border bg-surface px-2 py-1"
+                      >
+                        <option value="" disabled>
+                          — Chọn —
+                        </option>
+                        {activeMembers.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button type="submit" className="btn btn-primary btn-sm">
+                      Duyệt thành khoản thu
+                    </button>
+                  </form>
+                  <form action={dismissPendingAction}>
+                    <input type="hidden" name="fundId" value={fund.id} />
+                    <input type="hidden" name="pendingId" value={p.id} />
+                    <button type="submit" className="btn btn-ghost btn-sm">
+                      Bỏ qua
+                    </button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* ---- Mô phỏng chuyển khoản (dev) ---- */}
+      <section className="card space-y-3 p-5">
+        <h2 className="text-lg font-semibold">
+          Mô phỏng chuyển khoản đến{" "}
+          <span className="badge">dev</span>
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Giả lập một giao dịch ngân hàng để thử đối soát tự động. Nội dung đúng
+          dạng QR (ví dụ “{fund.transferPrefix ?? "TIỀN TỐ"} TÊN”) sẽ tự khớp;
+          còn lại sẽ vào hàng chờ.
+        </p>
+        <form
+          action={simulateBankTransferAction}
+          className="flex flex-wrap items-end gap-3"
+        >
+          <input type="hidden" name="fundId" value={fund.id} />
+          <label className="text-xs">
+            Nội dung chuyển khoản
+            <input
+              name="content"
+              placeholder={`${fund.transferPrefix ?? ""} NGUYEN AN`}
+              className="block w-64 rounded-md border border-border bg-surface px-2 py-1"
+            />
+          </label>
+          <label className="text-xs">
+            Số tiền
+            <input
+              name="amount"
+              type="number"
+              min={1}
+              defaultValue={100000}
+              className="block w-36 rounded-md border border-border bg-surface px-2 py-1"
+            />
+          </label>
+          <button type="submit" className="btn btn-primary btn-sm">
+            Gửi giao dịch giả
+          </button>
+        </form>
+      </section>
+
       {/* ---- Ghi khoản thu ---- */}
       <section className="card space-y-4 p-5">
         <h2 className="text-lg font-semibold">Ghi khoản thu</h2>
@@ -275,6 +407,7 @@ export default async function FundDetailPage({
                 formatDate(t.txnDate),
                 t.type === "expense" ? categoryLabel(t.category) : "",
                 methodLabel(t.paymentMethod),
+                t.source === "bank" ? "Tự động" : "",
                 t.noReceipt ? "Không có chứng từ" : "",
                 !voided && t.updatedAt ? "Đã sửa" : "",
                 voided ? "Đã hủy" : "",

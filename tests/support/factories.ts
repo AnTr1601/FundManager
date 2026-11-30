@@ -32,6 +32,8 @@ export function makeTxn(partial: Partial<Transaction> = {}): Transaction {
     createdAt: new Date("2026-11-21T00:00:00Z"),
     updatedAt: null,
     attachments: [],
+    source: "manual",
+    externalRef: null,
     ...partial,
   };
 }
