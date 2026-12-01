@@ -17,6 +17,7 @@ import { methodLabel, categoryLabel, EXPENSE_CATEGORIES } from "@/lib/labels";
 import { IncomeForm } from "./income-form";
 import { ExpenseForm } from "./expense-form";
 import { MemberQR } from "./member-qr";
+import { CopyField } from "./copy-field";
 import { listPendingForOwner } from "@/application/reconciliation";
 import {
   addMembersAction,
@@ -29,6 +30,8 @@ import {
   simulateBankTransferAction,
   resolvePendingAction,
   dismissPendingAction,
+  rotateTokenAction,
+  togglePublicAction,
 } from "./actions";
 
 const AUDIT_LABEL: Record<AuditAction, string> = {
@@ -91,6 +94,10 @@ export default async function FundDetailPage({
   const saved = firstStr(sp.saved);
   const recon = firstStr(sp.recon);
 
+  const SAVED_MSG: Record<string, string> = {
+    bank: "Đã lưu tài khoản ngân hàng.",
+    link: "Đã cập nhật link chia sẻ.",
+  };
   const RECON_MSG: Record<string, string> = {
     matched: "Đã tự ghi khoản thu khớp được.",
     pending: "Giao dịch chưa khớp — đã đưa vào hàng chờ đối soát.",
@@ -141,12 +148,12 @@ export default async function FundDetailPage({
         </p>
       )}
 
-      {saved === "bank" && (
+      {saved && SAVED_MSG[saved] && (
         <p
           role="status"
           className="rounded-lg border border-green-500/40 bg-green-500/10 px-4 py-2 text-sm text-success"
         >
-          Đã lưu tài khoản ngân hàng.
+          {SAVED_MSG[saved]}
         </p>
       )}
       {recon && RECON_MSG[recon] && (
@@ -157,6 +164,62 @@ export default async function FundDetailPage({
           {RECON_MSG[recon]}
         </p>
       )}
+
+      {/* ---- Link chia sẻ ---- */}
+      <section className="card space-y-4 p-5">
+        <h2 className="text-lg font-semibold">Link chia sẻ</h2>
+
+        <div className="space-y-2">
+          <CopyField
+            label="Link cho thành viên (xem, không cần đăng nhập)"
+            path={`/f/${fund.memberToken}`}
+          />
+          <form action={rotateTokenAction}>
+            <input type="hidden" name="fundId" value={fund.id} />
+            <input type="hidden" name="which" value="member" />
+            <button type="submit" className="btn btn-ghost btn-sm">
+              Tạo link mới (vô hiệu link cũ)
+            </button>
+          </form>
+        </div>
+
+        <div className="space-y-2 border-t border-border pt-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="label mb-0">Link công khai</span>
+            <form action={togglePublicAction}>
+              <input type="hidden" name="fundId" value={fund.id} />
+              <input
+                type="hidden"
+                name="enabled"
+                value={fund.publicEnabled ? "false" : "true"}
+              />
+              <button type="submit" className="btn btn-ghost btn-sm">
+                {fund.publicEnabled ? "Đang bật — Tắt" : "Đang tắt — Bật"}
+              </button>
+            </form>
+          </div>
+          {fund.publicEnabled ? (
+            <div className="space-y-2">
+              <CopyField
+                label="Link công khai (ẩn tên thành viên & chứng từ)"
+                path={`/f/${fund.publicToken}`}
+              />
+              <form action={rotateTokenAction}>
+                <input type="hidden" name="fundId" value={fund.id} />
+                <input type="hidden" name="which" value="public" />
+                <button type="submit" className="btn btn-ghost btn-sm">
+                  Tạo link mới (vô hiệu link cũ)
+                </button>
+              </form>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Đang tắt. Bật để chia sẻ cho người ngoài — bản công khai sẽ ẩn tên
+              thành viên và chứng từ.
+            </p>
+          )}
+        </div>
+      </section>
 
       {/* ---- Tài khoản nhận tiền (VietQR) ---- */}
       <section className="card space-y-4 p-5">

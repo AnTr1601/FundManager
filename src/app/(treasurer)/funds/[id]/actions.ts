@@ -19,7 +19,11 @@ import {
   voidFundTransaction,
   type AttachmentInput,
 } from "@/application/transactions";
-import { updateFundBank } from "@/application/funds";
+import {
+  updateFundBank,
+  rotateFundToken,
+  setPublicEnabled,
+} from "@/application/funds";
 import {
   ingestBankTransaction,
   resolvePendingAsIncome,
@@ -297,6 +301,26 @@ export async function dismissPendingAction(formData: FormData): Promise<void> {
   if (error) redirect(`/funds/${fundId}?err=${encodeURIComponent(error)}`);
   revalidatePath(`/funds/${fundId}`);
   redirect(`/funds/${fundId}?recon=dismissed`);
+}
+
+export async function rotateTokenAction(formData: FormData): Promise<void> {
+  const fundId = String(formData.get("fundId") ?? "");
+  const which = formData.get("which") === "public" ? "public" : "member";
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  await rotateFundToken(getPorts(), user.id, fundId as FundId, which);
+  revalidatePath(`/funds/${fundId}`);
+  redirect(`/funds/${fundId}?saved=link`);
+}
+
+export async function togglePublicAction(formData: FormData): Promise<void> {
+  const fundId = String(formData.get("fundId") ?? "");
+  const enabled = formData.get("enabled") === "true";
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  await setPublicEnabled(getPorts(), user.id, fundId as FundId, enabled);
+  revalidatePath(`/funds/${fundId}`);
+  redirect(`/funds/${fundId}?saved=link`);
 }
 
 export async function updateFundBankAction(formData: FormData): Promise<void> {
