@@ -89,6 +89,28 @@ export async function updateFundBank(
   });
 }
 
+/** Xoay token link (thành viên/công khai) — token cũ mất hiệu lực ngay (FR-14.4). */
+export async function rotateFundToken(
+  ports: AppPorts,
+  ownerId: UserId,
+  fundId: FundId,
+  which: "member" | "public",
+): Promise<Fund> {
+  await requireOwnedFund(ports, ownerId, fundId);
+  return ports.funds.rotateToken(fundId, which);
+}
+
+/** Bật/tắt link công khai (mặc định tắt — FR-14.6). */
+export async function setPublicEnabled(
+  ports: AppPorts,
+  ownerId: UserId,
+  fundId: FundId,
+  enabled: boolean,
+): Promise<Fund> {
+  await requireOwnedFund(ports, ownerId, fundId);
+  return ports.funds.update(fundId, { publicEnabled: enabled });
+}
+
 export interface FundWithBalance {
   fund: Fund;
   totals: FundTotals;
