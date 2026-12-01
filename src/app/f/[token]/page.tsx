@@ -1,15 +1,27 @@
 import type { Metadata } from "next";
 import { getPortsReady } from "@/lib/container";
-import {
-  resolveFundByToken,
-  getFundOverview,
-} from "@/application/public-view";
+import { buildTokenView } from "@/application/public-view";
 import { formatMoney, formatDate } from "@/lib/format";
-import { methodLabel } from "@/lib/labels";
+import { methodLabel, categoryLabel } from "@/lib/labels";
+import type { AuditAction } from "@/domain/types";
+import type { MemberPaymentStatus } from "@/domain/payment-status";
+import { CopyUnpaidButton } from "./copy-unpaid";
 
-// Trang theo token không được lập chỉ mục (NFR-S, AT-26).
+// Trang theo token không được lập chỉ mục (AT-26).
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
+};
+
+const AUDIT_LABEL: Record<AuditAction, string> = {
+  create: "Tạo",
+  update: "Sửa",
+  void: "Hủy",
+};
+
+const STATUS_LABEL: Record<MemberPaymentStatus, string> = {
+  paid: "Đã đủ",
+  partial: "Thiếu",
+  unpaid: "Chưa đóng",
 };
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -28,9 +40,9 @@ export default async function TokenViewPage({
 }) {
   const { token } = await params;
   const ports = await getPortsReady();
-  const info = await resolveFundByToken(ports, token);
+  const view = await buildTokenView(ports, token);
 
-  if (!info) {
+  if (!view) {
     return (
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-3 px-5 py-16 text-center">
         <h1 className="text-xl font-bold tracking-tight">
@@ -43,11 +55,7 @@ export default async function TokenViewPage({
     );
   }
 
-  const { fund, kind } = info;
-  const overview = await getFundOverview(ports, fund.id);
-  const members =
-    kind === "member" ? await ports.members.listByFund(fund.id) : [];
-  const memberNames = new Map(members.map((m) => [m.id, m.name]));
+  const isPublic = view.kind === "public";
 
   return (
     <div className="min-h-full">
@@ -60,37 +68,101 @@ export default async function TokenViewPage({
             >
               Q
             </span>
-            <span className="font-semibold tracking-tight">{fund.name}</span>
+            <span className="font-semibold tracking-tight">
+              {view.fundName}
+            </span>
           </div>
-          <span className="badge">{kind === "public" ? "Công khai" : "Chỉ xem"}</span>
+          <span className="badge">{isPublic ? "Công khai" : "Chỉ xem"}</span>
         </div>
       </header>
 
       <main className="mx-auto max-w-2xl space-y-6 px-5 py-6">
         <section className="grid grid-cols-2 gap-3">
-          <Stat label="Số dư" value={formatMoney(overview.totals.balance)} />
+          <Stat label="Số dư" value={formatMoney(view.totals.balance)} />
           <Stat
             label="Đã đóng"
-            value={`${overview.contributedCount}/${overview.totalMembers}`}
+            value={`${view.contributedCount}/${view.totalMembers}`}
           />
-          <Stat label="Tổng thu" value={formatMoney(overview.totals.income)} />
-          <Stat label="Tổng chi" value={formatMoney(overview.totals.expense)} />
+          <Stat label="Tổng thu" value={formatMoney(view.totals.income)} />
+          <Stat label="Tổng chi" value={formatMoney(view.totals.expense)} />
         </section>
 
+        {isPublic && (
+          <p className="rounded-lg border border-border bg-muted px-4 py-2 text-sm text-muted-foreground">
+            Đây là bản công khai — ẩn tên thành viên, ghi chú và ảnh chứng từ.
+          </p>
+        )}
+
+        {/* ---- T20: Thành viên đã/chưa đóng (chỉ link thành viên) ---- */}
+        {!isPublic && (
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold">Thành viên</h2>
+              <CopyUnpaidButton names={view.unpaidNames} />
+            </div>
+            {view.members.length === 0 ? (
+              <p className="text-muted-foreground">Chưa có thành viên.</p>
+            ) : (
+              <ul className="divide-y divide-border rounded-xl border border-border">
+                {view.members.map((m) => (
+                  <li
+                    key={m.name}
+                    className="flex items-center justify-between gap-3 px-4 py-2"
+                  >
+                    <span className="truncate font-medium">{m.name}</span>
+                    <span className="flex items-center gap-2">
+                      <span className="text-sm tabular-nums text-muted-foreground">
+                        {formatMoney(m.paid)}
+                      </span>
+                      {m.status && (
+                        <span
+                          className={`badge ${
+                            m.status === "paid"
+                              ? "text-success"
+                              : m.status === "unpaid"
+                                ? "text-danger"
+                                : ""
+                          }`}
+                        >
+                          {STATUS_LABEL[m.status]}
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {/* ---- T21: Danh sách giao dịch ---- */}
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Giao dịch gần đây</h2>
-          {overview.recent.length === 0 ? (
+          <h2 className="text-lg font-semibold">
+            Giao dịch{" "}
+            <span className="text-sm font-normal text-muted-foreground">
+              ({view.transactions.length})
+            </span>
+          </h2>
+          {view.transactions.length === 0 ? (
             <p className="text-muted-foreground">Chưa có giao dịch nào.</p>
           ) : (
             <ul className="divide-y divide-border rounded-xl border border-border">
-              {overview.recent.map((t) => {
+              {view.transactions.map((t) => {
                 const voided = t.status === "voided";
-                const who =
-                  t.type === "income"
-                    ? kind === "member"
-                      ? (memberNames.get(t.memberId!) ?? "Khoản thu")
-                      : "Thành viên đóng quỹ"
-                    : (t.purpose ?? "Khoản chi");
+                const meta = [
+                  formatDate(t.txnDate),
+                  t.type === "expense" ? categoryLabel(t.category) : "",
+                  methodLabel(t.method),
+                  t.source === "bank" ? "Tự động" : "",
+                  !isPublic && t.noReceipt ? "Không có chứng từ" : "",
+                  !isPublic && t.attachmentCount > 0
+                    ? `${t.attachmentCount} ảnh`
+                    : "",
+                  !voided && t.edited ? "Đã sửa" : "",
+                  voided ? "Đã hủy" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
                 return (
                   <li
                     key={t.id}
@@ -102,15 +174,9 @@ export default async function TokenViewPage({
                           voided ? "text-muted-foreground line-through" : ""
                         }`}
                       >
-                        {who}
+                        {t.label}
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        {formatDate(t.txnDate)}
-                        {methodLabel(t.paymentMethod)
-                          ? ` · ${methodLabel(t.paymentMethod)}`
-                          : ""}
-                        {voided ? " · Đã hủy" : ""}
-                      </p>
+                      <p className="text-xs text-muted-foreground">{meta}</p>
                     </div>
                     <span
                       className={`shrink-0 font-semibold tabular-nums ${
@@ -130,6 +196,30 @@ export default async function TokenViewPage({
             </ul>
           )}
         </section>
+
+        {/* ---- T22: Nhật ký (chỉ link thành viên) ---- */}
+        {!isPublic && view.audit.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold">Nhật ký thay đổi</h2>
+            <ul className="divide-y divide-border rounded-xl border border-border text-sm">
+              {view.audit.map((a) => (
+                <li
+                  key={a.id}
+                  className="flex items-center justify-between gap-3 px-4 py-2"
+                >
+                  <span>
+                    <span className="font-medium">{AUDIT_LABEL[a.action]}</span>
+                    {" · "}
+                    {a.label}
+                  </span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {formatDate(a.at)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <p className="text-center text-xs text-muted-foreground">
           Trang chỉ xem · Quỹ Minh Bạch
