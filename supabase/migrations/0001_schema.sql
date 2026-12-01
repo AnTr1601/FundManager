@@ -6,9 +6,12 @@
 create extension if not exists pgcrypto; -- gen_random_uuid()
 
 -- ---- Quỹ ----
+-- Ghi chú: owner_id/created_by/... là uuid của người dùng (khớp auth.uid() khi
+-- đã bật Supabase Auth ở T28). KHÔNG ràng buộc FK tới auth.users để adapter +
+-- contract test chạy được với uuid tùy ý qua service_role trước khi có OAuth.
 create table public.funds (
   id                  uuid primary key default gen_random_uuid(),
-  owner_id            uuid not null references auth.users (id) on delete cascade,
+  owner_id            uuid not null,
   name                text not null check (char_length(name) between 1 and 100),
   description         text check (description is null or char_length(description) <= 500),
   target_per_member   bigint not null default 0 check (target_per_member >= 0),
@@ -50,10 +53,10 @@ create table public.transactions (
   txn_date          date not null,
   status            text not null default 'active' check (status in ('active','voided')),
   void_reason       text,
-  voided_by         uuid references auth.users (id),
+  voided_by         uuid,
   voided_at         timestamptz,
-  created_by        uuid not null references auth.users (id),
-  updated_by        uuid references auth.users (id), -- người sửa gần nhất (cho audit)
+  created_by        uuid not null,
+  updated_by        uuid, -- người sửa gần nhất (cho audit)
   created_at        timestamptz not null default now(),
   updated_at        timestamptz,
   source            text not null default 'manual' check (source in ('manual','bank')),

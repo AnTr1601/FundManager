@@ -1,5 +1,6 @@
 import type { AppPorts } from "@/ports";
 import { createInMemoryPorts } from "@/adapters/in-memory/store";
+import { createSupabasePorts } from "@/adapters/supabase/store";
 import { seedDemo } from "@/adapters/in-memory/seed";
 
 export type DataBackend = "in-memory" | "supabase";
@@ -19,8 +20,7 @@ export function resolveBackend(): DataBackend {
 function build(): AppPorts {
   const backend = resolveBackend();
   if (backend === "in-memory") return createInMemoryPorts();
-  // Adapter Supabase sẽ được hiện thực ở T27 (phải pass cùng bộ contract test).
-  throw new Error('Adapter "supabase" chưa được hiện thực (xem T27).');
+  return createSupabasePorts();
 }
 
 // Giữ singleton qua global để sống sót khi Next.js hot-reload ở chế độ dev
