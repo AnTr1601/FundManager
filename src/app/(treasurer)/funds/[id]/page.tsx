@@ -11,7 +11,15 @@ import {
   listAuditLog,
 } from "@/application/transactions";
 import { DomainError } from "@/domain/errors";
-import type { AuditAction, FundId } from "@/domain/types";
+import type {
+  AuditAction,
+  ExpenseCategory,
+  FundId,
+  TxnStatus,
+  TxnType,
+} from "@/domain/types";
+import type { TxnQuery } from "@/ports";
+import { expenseByCategory } from "@/application/charts";
 import { formatMoney, formatDate } from "@/lib/format";
 import { methodLabel, categoryLabel, EXPENSE_CATEGORIES } from "@/lib/labels";
 import { IncomeForm } from "./income-form";
@@ -105,6 +113,45 @@ export default async function FundDetailPage({
     resolved: "Đã duyệt và ghi khoản thu.",
     dismissed: "Đã bỏ qua mục chờ.",
   };
+
+  // T24: biểu đồ chi theo danh mục (từ toàn bộ giao dịch).
+  const categorySlices = expenseByCategory(transactions);
+
+  // T25: lọc + tìm (đọc từ query, trả danh sách đã lọc; số dư vẫn từ toàn bộ).
+  const CATS = new Set(EXPENSE_CATEGORIES.map((c) => c.value));
+  const fType = firstStr(sp.f_type);
+  const fStatus = firstStr(sp.f_status);
+  const fCat = firstStr(sp.f_category);
+  const fFrom = firstStr(sp.f_from);
+  const fTo = firstStr(sp.f_to);
+  const fQ = firstStr(sp.f_q);
+  const query: TxnQuery = {
+    type:
+      fType === "income" || fType === "expense"
+        ? (fType as TxnType)
+        : undefined,
+    status:
+      fStatus === "active" || fStatus === "voided"
+        ? (fStatus as TxnStatus)
+        : undefined,
+    category:
+      fCat && CATS.has(fCat as ExpenseCategory)
+        ? (fCat as ExpenseCategory)
+        : undefined,
+    dateFrom: fFrom || undefined,
+    dateTo: fTo || undefined,
+    search: fQ || undefined,
+    pageSize: 1000,
+  };
+  const filtered = (await ports.transactions.listByFund(fund.id, query)).data;
+  const isFiltered = Boolean(
+    query.type ||
+      query.status ||
+      query.category ||
+      query.dateFrom ||
+      query.dateTo ||
+      query.search,
+  );
 
   return (
     <div className="space-y-8">
@@ -448,19 +495,137 @@ export default async function FundDetailPage({
         />
       </section>
 
+      {/* ---- Chi theo danh mục ---- */}
+      <section className="card space-y-3 p-5">
+        <h2 className="text-lg font-semibold">Chi theo danh mục</h2>
+        {categorySlices.length === 0 ? (
+          <p className="text-muted-foreground">Chưa có khoản chi nào.</p>
+        ) : (
+          <ul className="space-y-2">
+            {categorySlices.map((s) => (
+              <li key={s.category}>
+                <div className="flex items-baseline justify-between gap-2 text-sm">
+                  <span className="font-medium">
+                    {categoryLabel(s.category)}
+                  </span>
+                  <span className="tabular-nums text-muted-foreground">
+                    {formatMoney(s.amount)} · {s.percent}%
+                  </span>
+                </div>
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-brand"
+                    style={{ width: `${s.percent}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       {/* ---- Giao dịch ---- */}
       <section className="card space-y-4 p-5">
         <h2 className="text-lg font-semibold">
           Giao dịch{" "}
-          <span className="text-sm font-normal text-foreground/50">
-            ({transactions.length})
+          <span className="text-sm font-normal text-muted-foreground">
+            ({filtered.length}
+            {isFiltered ? `/${transactions.length}` : ""})
           </span>
         </h2>
-        {transactions.length === 0 ? (
-          <p className="text-foreground/60">Chưa có giao dịch nào.</p>
+
+        <form
+          method="get"
+          className="flex flex-wrap items-end gap-2 text-xs"
+        >
+          <label>
+            Loại
+            <select
+              name="f_type"
+              defaultValue={fType ?? ""}
+              className="block rounded-md border border-border bg-surface px-2 py-1"
+            >
+              <option value="">Tất cả</option>
+              <option value="income">Thu</option>
+              <option value="expense">Chi</option>
+            </select>
+          </label>
+          <label>
+            Trạng thái
+            <select
+              name="f_status"
+              defaultValue={fStatus ?? ""}
+              className="block rounded-md border border-border bg-surface px-2 py-1"
+            >
+              <option value="">Tất cả</option>
+              <option value="active">Hiệu lực</option>
+              <option value="voided">Đã hủy</option>
+            </select>
+          </label>
+          <label>
+            Danh mục
+            <select
+              name="f_category"
+              defaultValue={fCat ?? ""}
+              className="block rounded-md border border-border bg-surface px-2 py-1"
+            >
+              <option value="">Tất cả</option>
+              {EXPENSE_CATEGORIES.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Từ ngày
+            <input
+              type="date"
+              name="f_from"
+              defaultValue={fFrom ?? ""}
+              max={today}
+              className="block rounded-md border border-border bg-surface px-2 py-1"
+            />
+          </label>
+          <label>
+            Đến ngày
+            <input
+              type="date"
+              name="f_to"
+              defaultValue={fTo ?? ""}
+              max={today}
+              className="block rounded-md border border-border bg-surface px-2 py-1"
+            />
+          </label>
+          <label>
+            Tìm
+            <input
+              type="search"
+              name="f_q"
+              defaultValue={fQ ?? ""}
+              placeholder="mục đích, tên…"
+              className="block rounded-md border border-border bg-surface px-2 py-1"
+            />
+          </label>
+          <button type="submit" className="btn btn-primary btn-sm">
+            Lọc
+          </button>
+          {isFiltered && (
+            <a href={`/funds/${fund.id}`} className="btn btn-ghost btn-sm">
+              Xóa lọc
+            </a>
+          )}
+        </form>
+
+        {filtered.length === 0 ? (
+          <p className="text-muted-foreground">
+            {isFiltered
+              ? "Không có giao dịch khớp bộ lọc."
+              : "Chưa có giao dịch nào."}
+          </p>
         ) : (
           <ul className="divide-y divide-border rounded-xl border border-border">
-            {transactions.map((t) => {
+            {filtered.map((t) => {
               const voided = t.status === "voided";
               const who =
                 t.type === "income"

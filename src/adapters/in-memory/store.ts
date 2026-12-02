@@ -12,6 +12,7 @@ import type {
 } from "@/domain/types";
 import { DomainError } from "@/domain/errors";
 import { assertValidAmount } from "@/domain/money";
+import { foldText } from "@/domain/text";
 import { editTransaction, voidTransaction } from "@/domain/transaction-rules";
 import type {
   AppPorts,
@@ -237,12 +238,12 @@ export function createInMemoryPorts(opts: InMemoryOptions = {}): AppPorts {
         if (q.dateFrom) items = items.filter((t) => t.txnDate >= q.dateFrom!);
         if (q.dateTo) items = items.filter((t) => t.txnDate <= q.dateTo!);
         if (q.search) {
-          const needle = q.search.toLowerCase();
+          const needle = foldText(q.search);
           items = items.filter((t) => {
             const member = t.memberId ? members.get(t.memberId) : null;
             return [t.purpose, t.note, member?.name]
               .filter(Boolean)
-              .some((s) => s!.toLowerCase().includes(needle));
+              .some((s) => foldText(s!).includes(needle));
           });
         }
         items.sort((a, b) => {

@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { DEV_USERS } from "@/lib/auth/constants";
 import { setSession } from "@/lib/auth/session";
+import { supabaseConfigured } from "@/lib/supabase/server";
+import { GoogleButton } from "./google-button";
 
 function safeNext(value: unknown): string {
   return typeof value === "string" && value.startsWith("/") ? value : "/funds";
@@ -13,6 +15,7 @@ export default async function LoginPage({
 }) {
   const { next } = await searchParams;
   const dest = safeNext(next);
+  const isSupabase = supabaseConfigured();
 
   async function login(formData: FormData) {
     "use server";
@@ -41,11 +44,17 @@ export default async function LoginPage({
         </div>
       </div>
 
+      {isSupabase && (
+        <div className="card p-4">
+          <GoogleButton next={dest} />
+        </div>
+      )}
+
       <form action={login} className="card space-y-2 p-4">
         <input type="hidden" name="next" value={dest} />
         <fieldset className="space-y-2">
           <legend className="mb-1 px-1 text-xs font-medium text-muted-foreground">
-            Thủ quỹ giả lập
+            {isSupabase ? "Hoặc đăng nhập nhanh (dev)" : "Thủ quỹ giả lập"}
           </legend>
           {DEV_USERS.map((u) => (
             <button

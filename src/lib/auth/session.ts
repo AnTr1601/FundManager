@@ -1,6 +1,11 @@
 import "server-only";
 import { cookies } from "next/headers";
 import type { AuthUser } from "@/ports";
+import type { UserId } from "@/domain/types";
+import {
+  createSupabaseServer,
+  supabaseConfigured,
+} from "@/lib/supabase/server";
 import { SESSION_COOKIE, findDevUser } from "./constants";
 
 /**
@@ -8,6 +13,14 @@ import { SESSION_COOKIE, findDevUser } from "./constants";
  * (getCurrentUser cần ngữ cảnh request/cookie nên đặt ở đây, không ở adapter thuần.)
  */
 export async function getCurrentUser(): Promise<AuthUser | null> {
+  // Ưu tiên phiên Supabase (Google OAuth); dự phòng đăng nhập dev.
+  if (supabaseConfigured()) {
+    const supabase = await createSupabaseServer();
+    const { data } = await supabase.auth.getUser();
+    if (data.user) {
+      return { id: data.user.id as UserId, email: data.user.email ?? "" };
+    }
+  }
   const store = await cookies();
   return findDevUser(store.get(SESSION_COOKIE)?.value);
 }
@@ -24,8 +37,12 @@ export async function setSession(userId: string): Promise<void> {
   });
 }
 
-/** Xóa cookie phiên (đăng xuất). */
+/** Đăng xuất: hủy phiên Supabase + xóa cookie dev. */
 export async function clearSession(): Promise<void> {
+  if (supabaseConfigured()) {
+    const supabase = await createSupabaseServer();
+    await supabase.auth.signOut();
+  }
   const store = await cookies();
   store.delete(SESSION_COOKIE);
 }
