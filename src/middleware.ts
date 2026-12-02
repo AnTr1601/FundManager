@@ -1,14 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/constants";
+import { updateSupabaseSession } from "@/lib/supabase/middleware";
 
 /**
- * Chặn truy cập nhóm trang thủ quỹ khi chưa đăng nhập (AT-01).
- * Chỉ kiểm tra có cookie phiên hay không; việc xác thực user hợp lệ do
- * layout (treasurer) đảm nhiệm (getCurrentUser). Chưa có phiên → về /login.
+ * Làm mới phiên Supabase (Google OAuth) rồi chặn nhóm trang thủ quỹ khi chưa
+ * đăng nhập (AT-01). Cho qua nếu có phiên Supabase HOẶC cookie dev-login.
  */
-export function middleware(request: NextRequest) {
-  const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
-  if (hasSession) return NextResponse.next();
+export async function middleware(request: NextRequest) {
+  const { response, user } = await updateSupabaseSession(request);
+  const hasDev = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
+  if (user || hasDev) return response;
 
   const loginUrl = new URL("/login", request.url);
   loginUrl.searchParams.set("next", request.nextUrl.pathname);
