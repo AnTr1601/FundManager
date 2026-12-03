@@ -5,8 +5,9 @@ import { updateSupabaseSession } from "@/lib/supabase/middleware";
 /**
  * Làm mới phiên Supabase (Google OAuth) rồi chặn nhóm trang thủ quỹ khi chưa
  * đăng nhập (AT-01). Cho qua nếu có phiên Supabase HOẶC cookie dev-login.
+ * (Next 16 đổi quy ước `middleware` → `proxy`.)
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { response, user } = await updateSupabaseSession(request);
   const hasDev = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
   if (user || hasDev) return response;

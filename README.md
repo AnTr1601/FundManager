@@ -63,10 +63,23 @@ header `x-webhook-secret`. Ghép dịch vụ thật (Casso/SePay) chỉ cần ma
 
 ## Triển khai (Vercel)
 
-Đẩy repo lên Vercel, khai báo biến môi trường như `.env.local`
-(`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY`, `DATA_BACKEND=supabase`). Thêm URL production vào
-Supabase → Authentication → URL Configuration.
+1. **Import repo** vào [vercel.com](https://vercel.com) (hoặc `npm i -g vercel`
+   rồi `vercel` / `vercel --prod`). Framework tự nhận là Next.js — giữ nguyên
+   build/output mặc định.
+2. **Environment Variables** (Project → Settings → Environment Variables), đặt
+   cho cả Production + Preview:
+   - `DATA_BACKEND=supabase`
+   - `NEXT_PUBLIC_SUPABASE_URL` — `https://<ref>.supabase.co`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY` *(secret — chỉ server)*
+   - `BANK_WEBHOOK_SECRET` *(tùy chọn, bật xác thực webhook)*
+3. **Supabase → Authentication → URL Configuration**:
+   - *Site URL* = `https://<app>.vercel.app`
+   - *Redirect URLs* thêm `https://<app>.vercel.app/auth/callback`
+4. **Google Cloud OAuth** → Authorized redirect URI vẫn là
+   `https://<ref>.supabase.co/auth/v1/callback` (không đổi khi lên Vercel).
+5. Deploy, mở URL trên điện thoại + trình duyệt trong **Zalo** để kiểm tra
+   end-to-end (AT-N7): đăng nhập Google, tạo quỹ, link thành viên/công khai.
 
 ## Tài liệu
 
