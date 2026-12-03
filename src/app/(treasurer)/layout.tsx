@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser, clearSession } from "@/lib/auth/session";
 
@@ -21,7 +22,7 @@ export default async function TreasurerLayout({
     <div className="min-h-full">
       <header className="sticky top-0 z-10 border-b border-border bg-surface/85 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3">
-          <a href="/funds" className="flex items-center gap-2">
+          <Link href="/funds" className="flex items-center gap-2">
             <span
               aria-hidden
               className="grid h-7 w-7 place-items-center rounded-lg bg-brand font-bold text-brand-foreground"
@@ -29,7 +30,7 @@ export default async function TreasurerLayout({
               Q
             </span>
             <span className="font-semibold tracking-tight">Quỹ Minh Bạch</span>
-          </a>
+          </Link>
           <div className="flex items-center gap-3 text-sm">
             <span className="hidden text-muted-foreground sm:inline">
               {user.email}

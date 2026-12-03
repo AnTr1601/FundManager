@@ -65,7 +65,7 @@ export function IncomeForm({
 
       <div className="space-y-1">
         <label htmlFor="memberId" className="block text-sm font-medium">
-          Thành viên đóng tiền <span className="text-red-500">*</span>
+          Thành viên đóng tiền <span className="text-danger">*</span>
         </label>
         <select
           id="memberId"
@@ -89,7 +89,7 @@ export function IncomeForm({
 
       <div className="space-y-1">
         <label htmlFor="amount" className="block text-sm font-medium">
-          Số tiền (đồng) <span className="text-red-500">*</span>
+          Số tiền (đồng) <span className="text-danger">*</span>
         </label>
         <input
           ref={amountRef}
@@ -149,9 +149,9 @@ export function IncomeForm({
         <label htmlFor="receipt" className="block text-sm font-medium">
           Ảnh chứng từ{" "}
           {method === "transfer" ? (
-            <span className="text-red-500">(bắt buộc với chuyển khoản)</span>
+            <span className="text-danger">(bắt buộc với chuyển khoản)</span>
           ) : (
-            <span className="text-foreground/40">(tùy chọn)</span>
+            <span className="text-muted-foreground">(tùy chọn)</span>
           )}
         </label>
         <input
@@ -165,16 +165,16 @@ export function IncomeForm({
           className="block w-full text-sm"
         />
         {compressing && (
-          <p className="text-sm text-foreground/50">Đang nén ảnh…</p>
+          <p className="text-sm text-muted-foreground">Đang nén ảnh…</p>
         )}
         {fileInfo && !compressing && (
-          <p className="text-sm text-foreground/50">Đã nén: {fileInfo}</p>
+          <p className="text-sm text-muted-foreground">Đã nén: {fileInfo}</p>
         )}
       </div>
 
       <div className="space-y-1">
         <label htmlFor="note" className="block text-sm font-medium">
-          Ghi chú <span className="text-foreground/40">(tùy chọn)</span>
+          Ghi chú <span className="text-muted-foreground">(tùy chọn)</span>
         </label>
         <input id="note" name="note" maxLength={500} className={fieldClass} />
       </div>

@@ -7,7 +7,6 @@ import {
   listPendingForOwner,
 } from "@/application/reconciliation";
 import { getFundTransactions } from "@/application/transactions";
-import { DomainError } from "@/domain/errors";
 import type { Clock } from "@/ports";
 import type { FundId, MemberId, UserId } from "@/domain/types";
 

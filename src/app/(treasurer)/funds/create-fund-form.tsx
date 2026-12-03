@@ -25,7 +25,7 @@ export function CreateFundForm() {
     <form ref={formRef} action={action} className="space-y-4">
       <div className="space-y-1">
         <label htmlFor="name" className="block text-sm font-medium">
-          Tên quỹ <span className="text-red-500">*</span>
+          Tên quỹ <span className="text-danger">*</span>
         </label>
         <input
           id="name"
@@ -46,7 +46,7 @@ export function CreateFundForm() {
 
       <div className="space-y-1">
         <label htmlFor="description" className="block text-sm font-medium">
-          Mô tả <span className="text-foreground/40">(tùy chọn)</span>
+          Mô tả <span className="text-muted-foreground">(tùy chọn)</span>
         </label>
         <textarea
           id="description"
@@ -69,7 +69,7 @@ export function CreateFundForm() {
       <div className="space-y-1">
         <label htmlFor="targetPerMember" className="block text-sm font-medium">
           Mức đóng mỗi người{" "}
-          <span className="text-foreground/40">(đồng, để trống = 0)</span>
+          <span className="text-muted-foreground">(đồng, để trống = 0)</span>
         </label>
         <input
           id="targetPerMember"
