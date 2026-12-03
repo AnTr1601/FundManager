@@ -158,7 +158,7 @@ export default async function FundDetailPage({
       <div>
         <Link
           href="/funds"
-          className="text-sm text-foreground/50 hover:underline"
+          className="text-sm text-muted-foreground hover:underline"
         >
           ← Quỹ của tôi
         </Link>
@@ -278,7 +278,7 @@ export default async function FundDetailPage({
           <input type="hidden" name="fundId" value={fund.id} />
           <div className="space-y-1">
             <label htmlFor="bankBin" className="block text-sm font-medium">
-              Mã BIN ngân hàng <span className="text-red-500">*</span>
+              Mã BIN ngân hàng <span className="text-danger">*</span>
             </label>
             <input
               id="bankBin"
@@ -295,7 +295,7 @@ export default async function FundDetailPage({
               htmlFor="bankAccountNumber"
               className="block text-sm font-medium"
             >
-              Số tài khoản <span className="text-red-500">*</span>
+              Số tài khoản <span className="text-danger">*</span>
             </label>
             <input
               id="bankAccountNumber"
@@ -310,7 +310,7 @@ export default async function FundDetailPage({
               htmlFor="bankAccountName"
               className="block text-sm font-medium"
             >
-              Tên chủ tài khoản <span className="text-red-500">*</span>
+              Tên chủ tài khoản <span className="text-danger">*</span>
             </label>
             <input
               id="bankAccountName"
@@ -327,7 +327,7 @@ export default async function FundDetailPage({
               className="block text-sm font-medium"
             >
               Tiền tố nội dung{" "}
-              <span className="text-foreground/40">(tùy chọn)</span>
+              <span className="text-muted-foreground">(tùy chọn)</span>
             </label>
             <input
               id="transferPrefix"
@@ -648,17 +648,17 @@ export default async function FundDetailPage({
                     <div className="min-w-0">
                       <p
                         className={`truncate font-medium ${
-                          voided ? "text-foreground/40 line-through" : ""
+                          voided ? "text-muted-foreground line-through" : ""
                         }`}
                       >
                         {who}
                       </p>
-                      <p className="text-xs text-foreground/50">{meta}</p>
+                      <p className="text-xs text-muted-foreground">{meta}</p>
                     </div>
                     <span
                       className={`shrink-0 font-semibold tabular-nums ${
                         voided
-                          ? "text-foreground/40 line-through"
+                          ? "text-muted-foreground line-through"
                           : t.type === "expense"
                             ? "text-danger"
                             : "text-success"
@@ -790,7 +790,7 @@ export default async function FundDetailPage({
       <section className="card space-y-4 p-5">
         <h2 className="text-lg font-semibold">
           Nhật ký thay đổi{" "}
-          <span className="text-sm font-normal text-foreground/50">
+          <span className="text-sm font-normal text-muted-foreground">
             ({audit.length})
           </span>
         </h2>
@@ -808,7 +808,7 @@ export default async function FundDetailPage({
                   {" · "}
                   {txnWho.get(a.transactionId) ?? "Giao dịch"}
                 </span>
-                <span className="shrink-0 text-xs text-foreground/50">
+                <span className="shrink-0 text-xs text-muted-foreground">
                   {formatDate(a.createdAt)}
                 </span>
               </li>
@@ -821,7 +821,7 @@ export default async function FundDetailPage({
       <section className="card space-y-4 p-5">
         <h2 className="text-lg font-semibold">
           Thành viên{" "}
-          <span className="text-sm font-normal text-foreground/50">
+          <span className="text-sm font-normal text-muted-foreground">
             ({members.length})
           </span>
         </h2>
@@ -850,7 +850,7 @@ export default async function FundDetailPage({
                     maxLength={100}
                     aria-label={`Tên thành viên ${m.name}`}
                     className={`min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 hover:border-foreground/15 focus:border-foreground/30 focus-visible:outline-none ${
-                      m.isActive ? "" : "text-foreground/40 line-through"
+                      m.isActive ? "" : "text-muted-foreground line-through"
                     }`}
                   />
                   <button

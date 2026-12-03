@@ -49,13 +49,13 @@ export function ExpenseForm({
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="fundId" value={fundId} />
-      <p className="text-sm text-foreground/50">
+      <p className="text-sm text-muted-foreground">
         Số dư hiện tại: {formatMoney(balance)}
       </p>
 
       <div className="space-y-1">
         <label htmlFor="e-amount" className="block text-sm font-medium">
-          Số tiền (đồng) <span className="text-red-500">*</span>
+          Số tiền (đồng) <span className="text-danger">*</span>
         </label>
         <input
           id="e-amount"
@@ -71,7 +71,7 @@ export function ExpenseForm({
 
       <div className="space-y-1">
         <label htmlFor="e-purpose" className="block text-sm font-medium">
-          Mục đích <span className="text-red-500">*</span>
+          Mục đích <span className="text-danger">*</span>
         </label>
         <input
           id="e-purpose"
@@ -84,7 +84,7 @@ export function ExpenseForm({
 
       <div className="space-y-1">
         <label htmlFor="e-category" className="block text-sm font-medium">
-          Danh mục <span className="text-red-500">*</span>
+          Danh mục <span className="text-danger">*</span>
         </label>
         <select
           id="e-category"
@@ -102,7 +102,7 @@ export function ExpenseForm({
 
       <div className="space-y-1">
         <label htmlFor="e-method" className="block text-sm font-medium">
-          Hình thức <span className="text-foreground/40">(tùy chọn)</span>
+          Hình thức <span className="text-muted-foreground">(tùy chọn)</span>
         </label>
         <select
           id="e-method"
@@ -135,9 +135,9 @@ export function ExpenseForm({
         <label htmlFor="e-receipt" className="block text-sm font-medium">
           Ảnh hóa đơn{" "}
           {noReceipt ? (
-            <span className="text-foreground/40">(không bắt buộc)</span>
+            <span className="text-muted-foreground">(không bắt buộc)</span>
           ) : (
-            <span className="text-red-500">(bắt buộc)</span>
+            <span className="text-danger">(bắt buộc)</span>
           )}
         </label>
         <input
@@ -151,10 +151,10 @@ export function ExpenseForm({
           className="block w-full text-sm"
         />
         {compressing && (
-          <p className="text-sm text-foreground/50">Đang nén ảnh…</p>
+          <p className="text-sm text-muted-foreground">Đang nén ảnh…</p>
         )}
         {fileInfo && !compressing && (
-          <p className="text-sm text-foreground/50">Đã nén: {fileInfo}</p>
+          <p className="text-sm text-muted-foreground">Đã nén: {fileInfo}</p>
         )}
       </div>
 
@@ -172,7 +172,7 @@ export function ExpenseForm({
           <div className="space-y-1">
             <label htmlFor="e-reason" className="block text-sm font-medium">
               Lý do không có hóa đơn{" "}
-              <span className="text-red-500">(≥ 5 ký tự)</span>
+              <span className="text-danger">(≥ 5 ký tự)</span>
             </label>
             <input
               id="e-reason"
@@ -188,7 +188,7 @@ export function ExpenseForm({
 
       <div className="space-y-1">
         <label htmlFor="e-note" className="block text-sm font-medium">
-          Ghi chú <span className="text-foreground/40">(tùy chọn)</span>
+          Ghi chú <span className="text-muted-foreground">(tùy chọn)</span>
         </label>
         <input id="e-note" name="note" maxLength={500} className={fieldClass} />
       </div>

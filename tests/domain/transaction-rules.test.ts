@@ -7,7 +7,7 @@ import {
 } from "@/domain/transaction-rules";
 import { DomainError } from "@/domain/errors";
 import type { UserId } from "@/domain/types";
-import { makeTxn, makeExpense } from "../support/factories";
+import { makeTxn } from "../support/factories";
 
 const actor = "user-9" as UserId;
 const now = new Date("2026-11-26T10:00:00Z");

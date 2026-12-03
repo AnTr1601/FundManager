@@ -9,7 +9,7 @@
   --card: #ffffff;
   --foreground: #0f172a;
   --muted: #f1f5f9;
-  --muted-foreground: #64748b;
+  --muted-foreground: #475569; /* slate-600 — đạt tương phản AA (≥4.5:1) trên nền sáng */
   --border: #e2e8f0;
 
   --brand: #f59e0b;

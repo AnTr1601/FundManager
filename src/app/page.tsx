@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-7 px-5 py-16">
@@ -18,9 +20,9 @@ export default function Home() {
         chi đều công khai, có ảnh chứng từ, và không sửa xóa lén được.
       </p>
       <div>
-        <a href="/funds" className="btn btn-primary">
+        <Link href="/funds" className="btn btn-primary">
           Vào khu thủ quỹ →
-        </a>
+        </Link>
       </div>
     </main>
   );
