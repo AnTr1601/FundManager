@@ -83,4 +83,15 @@ header `x-webhook-secret`. Ghép dịch vụ thật (Casso/SePay) chỉ cần ma
 
 ## Tài liệu
 
-Xem `docs/` (01 ý tưởng → 04 thiết kế hệ thống) và `tasks/` (kế hoạch, tiến độ).
+**Báo cáo học phần:** [`docs/BAO-CAO.md`](docs/BAO-CAO.md) ·
+**Thuyết trình/demo:** [`docs/DEMO-THUYET-TRINH.md`](docs/DEMO-THUYET-TRINH.md)
+
+**Hồ sơ dự án:**
+[`PROJECT.md`](docs/PROJECT.md) (mục tiêu/phạm vi) ·
+[`PLAN.md`](docs/PLAN.md) (kế hoạch/mốc) ·
+[`RISKS.md`](docs/RISKS.md) (rủi ro/chất lượng) ·
+[`TEST-REPORT.md`](docs/TEST-REPORT.md) (kiểm thử) ·
+[`RELEASE.md`](docs/RELEASE.md) (bàn giao).
+
+**Tài liệu nền tảng:** `docs/` (01 ý tưởng → 04 thiết kế hệ thống) và `tasks/`
+(kế hoạch gốc, backlog 32 task).
