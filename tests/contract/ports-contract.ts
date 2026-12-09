@@ -75,6 +75,44 @@ export function runPortsContract(
       expect(chrono.every((e) => e.newData != null)).toBe(true);
     });
 
+    // --- AT-N2: listAllByFund trả TẤT CẢ (không phân trang) + lọc được ---
+    it("listAllByFund trả mọi giao dịch của quỹ và lọc theo type", async () => {
+      const { fund, member } = await makeFundWithMember(ports);
+      for (let i = 0; i < 3; i++) {
+        await ports.uow.createTransaction(
+          {
+            fundId: fund.id,
+            type: "income",
+            amount: 10_000,
+            memberId: member.id,
+            paymentMethod: "cash",
+            txnDate: "2026-11-20",
+          },
+          ACTOR,
+        );
+      }
+      await ports.uow.createTransaction(
+        {
+          fundId: fund.id,
+          type: "expense",
+          amount: 5_000,
+          purpose: "Mua đồ",
+          category: "other",
+          paymentMethod: "cash",
+          txnDate: "2026-11-21",
+        },
+        ACTOR,
+      );
+
+      const all = await ports.transactions.listAllByFund(fund.id);
+      expect(all.length).toBe(4);
+      const income = await ports.transactions.listAllByFund(fund.id, {
+        type: "income",
+      });
+      expect(income.length).toBe(3);
+      expect(income.every((t) => t.type === "income")).toBe(true);
+    });
+
     // --- FR-14.4 / AT-27: rotate token làm token cũ vô hiệu ---
     it("rotate memberToken làm link cũ vô hiệu, link mới hiệu lực", async () => {
       const { fund } = await makeFundWithMember(ports);

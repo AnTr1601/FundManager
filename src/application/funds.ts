@@ -125,10 +125,8 @@ export async function listMyFundsWithBalance(
   return Promise.all(
     funds.map(async (fund) => {
       // Quỹ mới chưa có giao dịch ⇒ số dư 0 (AT-04).
-      const page = await ports.transactions.listByFund(fund.id, {
-        pageSize: 1000,
-      });
-      return { fund, totals: computeTotals(page.data) };
+      const txns = await ports.transactions.listAllByFund(fund.id);
+      return { fund, totals: computeTotals(txns) };
     }),
   );
 }

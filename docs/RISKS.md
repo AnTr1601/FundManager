@@ -13,7 +13,7 @@
 | R4 | **Hợp đồng port đổi giữa chừng** kéo theo cả 2 adapter | TB | sửa 1 adapter làm hỏng adapter kia | Chốt port ở T7, có **contract test chung** (T9) chạy cho mọi adapter | **Đạt:** đổi port là việc "hỏi trước"; contract test bắt lệch |
 | R5 | Lệch số khi đổi `number` ↔ `bigint` đọc Supabase | Thấp | tổng tiền sai sau khi ghép DB | Ép kiểu có kiểm tra ngưỡng an toàn (`N()` trong adapter Supabase) | **Đạt:** contract test Supabase 8/8 |
 | R6 | **Rò rỉ secret** (service_role key) vào repo/chat | Cao | key xuất hiện trong Git | `.env.local` gitignore; key chỉ nhập ở Supabase/Vercel dashboard; không dán vào chat | **Đạt:** repo không chứa secret |
-| R7 | Dữ liệu lớn (**2000 giao dịch**) chậm/sai | TB | tổng tiền sai khi quỹ nhiều giao dịch | — | **CHƯA xử lý:** read dùng `pageSize:1000` → quỹ >1000 giao dịch bị cắt totals (xem Tồn đọng) |
+| R7 | Dữ liệu lớn (**2000 giao dịch**) chậm/sai | TB | tổng tiền sai khi quỹ nhiều giao dịch | Thêm `listAllByFund` (không phân trang) cho các chỗ tính tổng/chiếu; adapter Supabase tự lặp lô 1000 dòng; stress test `tests/perf/stress.test.ts` | **Đã xử lý (in-memory):** stress 2000 giao dịch → totals ĐÚNG, <10ms. Supabase: đã phân lô nhưng **chưa load-test >1000 trên cloud** |
 
 ## 2. Tiêu chí chất lượng (quality gates)
 
@@ -34,6 +34,6 @@ Mỗi commit tính năng phải qua:
 
 ## 4. Tồn đọng rủi ro (chưa đóng)
 
-- **R7 — AT-N2:** nâng/bỏ cap `pageSize:1000` hoặc tổng hợp (aggregate) ở tầng adapter để đúng & mượt với quỹ >1000 giao dịch; gắn với phân trang (T21) đang hoãn.
+- **R7 — AT-N2 (đã xử lý phần lõi):** còn lại là **load-test >1000 giao dịch trên Supabase cloud thật** để xác nhận vòng lặp phân lô; và (tùy chọn) phân trang hiển thị danh sách giao dịch cho quỹ cực lớn.
 - **Lighthouse mobile throttle thật** chưa chạy (môi trường thiếu Chrome); đo lại trên URL production sau deploy.
 - **Webhook đối soát** hiện dùng payload mô phỏng; ghép dịch vụ thật (Casso/SePay) chỉ cần map payload (R6 lộ trình).

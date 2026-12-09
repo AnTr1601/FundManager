@@ -18,7 +18,7 @@ import type {
   TxnStatus,
   TxnType,
 } from "@/domain/types";
-import type { TxnQuery } from "@/ports";
+import type { TxnFilter } from "@/ports";
 import { expenseByCategory } from "@/application/charts";
 import { formatMoney, formatDate } from "@/lib/format";
 import { methodLabel, categoryLabel, EXPENSE_CATEGORIES } from "@/lib/labels";
@@ -125,7 +125,7 @@ export default async function FundDetailPage({
   const fFrom = firstStr(sp.f_from);
   const fTo = firstStr(sp.f_to);
   const fQ = firstStr(sp.f_q);
-  const query: TxnQuery = {
+  const query: TxnFilter = {
     type:
       fType === "income" || fType === "expense"
         ? (fType as TxnType)
@@ -141,9 +141,8 @@ export default async function FundDetailPage({
     dateFrom: fFrom || undefined,
     dateTo: fTo || undefined,
     search: fQ || undefined,
-    pageSize: 1000,
   };
-  const filtered = (await ports.transactions.listByFund(fund.id, query)).data;
+  const filtered = await ports.transactions.listAllByFund(fund.id, query);
   const isFiltered = Boolean(
     query.type ||
       query.status ||

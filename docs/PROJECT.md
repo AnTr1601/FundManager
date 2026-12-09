@@ -1,10 +1,7 @@
 # PROJECT — Khởi tạo dự án & yêu cầu
 
-> Hồ sơ tổng hợp. Chi tiết đầy đủ xem các tài liệu nền tảng đã có:
-> [`01-hinh-thanh-y-tuong.md`](01-hinh-thanh-y-tuong.md),
-> [`02-user-stories.md`](02-user-stories.md),
-> [`03-phan-tich-yeu-cau.md`](03-phan-tich-yeu-cau.md),
-> [`04-thiet-ke-he-thong.md`](04-thiet-ke-he-thong.md), [`MVP.md`](MVP.md).
+> Hồ sơ tổng hợp mục tiêu & yêu cầu. Xem thêm [`MVP.md`](MVP.md), kế hoạch
+> [`../tasks/plan.md`](../tasks/plan.md) và backlog [`../tasks/todo.md`](../tasks/todo.md).
 
 ## 1. Bài toán
 
@@ -51,7 +48,7 @@ Tiêu chí thành công MVP (từ [`MVP.md`](MVP.md) §9):
 
 ## 7. Tiêu chí chấp nhận (trích)
 
-Danh sách đầy đủ ở [`03-phan-tich-yeu-cau.md`](03-phan-tich-yeu-cau.md) §11. Các ca tiêu biểu:
+Các ca tiêu biểu (danh sách triển khai tương ứng ở [`TEST-REPORT.md`](TEST-REPORT.md)):
 
 - **AT-01** chặn truy cập khu thủ quỹ khi chưa đăng nhập.
 - **AT-22/23** số dư & trạng thái đóng tiền tính đúng.

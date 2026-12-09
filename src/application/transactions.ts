@@ -104,9 +104,9 @@ export async function listMembersForIncome(
   const fund = await ports.funds.getById(fundId);
   const target = fund?.targetPerMember ?? 0;
   const members = await ports.members.listByFund(fundId, { activeOnly: true });
-  const page = await ports.transactions.listByFund(fundId, { pageSize: 1000 });
+  const txns = await ports.transactions.listAllByFund(fundId);
   return members.map((m) => {
-    const paid = computeMemberPaid(m.id, page.data);
+    const paid = computeMemberPaid(m.id, txns);
     const remaining = target > 0 ? Math.max(0, target - paid) : 0;
     return { id: m.id, name: m.name, paid, remaining };
   });
@@ -122,8 +122,8 @@ export async function getFundTransactions(
   ports: AppPorts,
   fundId: FundId,
 ): Promise<FundTransactionsView> {
-  const page = await ports.transactions.listByFund(fundId, { pageSize: 1000 });
-  return { totals: computeTotals(page.data), transactions: page.data };
+  const txns = await ports.transactions.listAllByFund(fundId);
+  return { totals: computeTotals(txns), transactions: txns };
 }
 
 /** Kiểm tra dữ liệu ghi khoản chi (FR-06; AT-11/AT-12). */
