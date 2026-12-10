@@ -374,6 +374,34 @@ export function createSupabasePorts(
           pageSize,
         );
       },
+      async listAllByFund(fundId, filter = {}) {
+        const CHUNK = 1000; // giới hạn mặc định mỗi truy vấn PostgREST
+        const all: Transaction[] = [];
+        for (let from = 0; ; from += CHUNK) {
+          let query = db
+            .from("transactions")
+            .select("*, attachments(*)")
+            .eq("fund_id", fundId);
+          if (filter.type) query = query.eq("type", filter.type);
+          if (filter.status) query = query.eq("status", filter.status);
+          if (filter.category) query = query.eq("category", filter.category);
+          if (filter.dateFrom) query = query.gte("txn_date", filter.dateFrom);
+          if (filter.dateTo) query = query.lte("txn_date", filter.dateTo);
+          if (filter.search) {
+            const like = `%${filter.search}%`;
+            query = query.or(`purpose.ilike.${like},note.ilike.${like}`);
+          }
+          const { data, error } = await query
+            .order("txn_date", { ascending: false })
+            .order("created_at", { ascending: false })
+            .range(from, from + CHUNK - 1);
+          if (error) throw new Error(`Supabase: ${error.message}`);
+          const rows = (data as Row[]).map(toTxn);
+          all.push(...rows);
+          if (rows.length < CHUNK) break; // hết dữ liệu
+        }
+        return all;
+      },
       async getById(id) {
         const { data } = await db
           .from("transactions")

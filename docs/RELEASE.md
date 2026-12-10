@@ -43,12 +43,12 @@ npx playwright test      # E2E (tự khởi động dev server cổng 3100, in-m
 **Chưa đạt / chờ:**
 - **Deploy Vercel thật** — mã sẵn sàng, chờ tài khoản Vercel (runbook trong [`../README.md`](../README.md)).
 - **Lighthouse mobile throttle thật** — chờ URL production.
-- **AT-N2** (200 TV/2000 giao dịch) — chưa load test; còn cap `pageSize:1000`.
+- **AT-N2** (200 TV/2000 giao dịch) — **đã xử lý & stress-test (in-memory):** totals đúng + <10ms; còn lại là load-test >1000 trên Supabase cloud thật.
 - **Webhook** đang mô phỏng — chưa ghép Casso/SePay thật.
 
 ## 5. Lỗi / hạn chế còn lại
 
-- Cap `pageSize:1000` ở trang chi tiết quỹ → quỹ >1000 giao dịch bị cắt totals ([`RISKS.md`](RISKS.md) R7).
+- ~~Cap `pageSize:1000` làm quỹ >1000 giao dịch bị cắt totals~~ → **đã sửa** bằng `listAllByFund` (xem [`RISKS.md`](RISKS.md) R7); còn chờ load-test cloud.
 - Xem ảnh chứng từ phóng to + phân trang danh sách giao dịch (T21) từng hoãn; nay đã có storage thật nên mở lại được.
 - Chưa có đa thủ quỹ / đóng tiền định kỳ (ngoài phạm vi MVP).
 

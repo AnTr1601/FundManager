@@ -98,8 +98,17 @@ export interface TxnQuery {
   search?: string;
 }
 
+/** Bộ lọc giao dịch KHÔNG kèm phân trang (dùng cho listAllByFund). */
+export type TxnFilter = Omit<TxnQuery, "page" | "pageSize">;
+
 export interface TransactionRepository {
   listByFund(fundId: FundId, q?: TxnQuery): Promise<Paginated<Transaction>>;
+  /**
+   * Trả TẤT CẢ giao dịch khớp bộ lọc, KHÔNG phân trang — để tính tổng/chiếu ở
+   * server mà không bị cắt trang (AT-N2). Adapter Supabase tự lặp qua giới hạn
+   * 1000 dòng/truy vấn của PostgREST.
+   */
+  listAllByFund(fundId: FundId, filter?: TxnFilter): Promise<Transaction[]>;
   getById(id: TxnId): Promise<Transaction | null>;
   // KHÔNG có delete(): không xóa được giao dịch (BR-03).
 }

@@ -106,6 +106,30 @@ export function createInMemoryPorts(opts: InMemoryOptions = {}): AppPorts {
     return t;
   }
 
+  /** Lọc + sắp xếp giao dịch của một quỹ (mới nhất trước) — dùng chung cho list/listAll. */
+  function filterSortTxns(fundId: FundId, q: TxnQuery): Transaction[] {
+    let items = [...transactions.values()].filter((t) => t.fundId === fundId);
+    if (q.type) items = items.filter((t) => t.type === q.type);
+    if (q.status) items = items.filter((t) => t.status === q.status);
+    if (q.category) items = items.filter((t) => t.category === q.category);
+    if (q.dateFrom) items = items.filter((t) => t.txnDate >= q.dateFrom!);
+    if (q.dateTo) items = items.filter((t) => t.txnDate <= q.dateTo!);
+    if (q.search) {
+      const needle = foldText(q.search);
+      items = items.filter((t) => {
+        const member = t.memberId ? members.get(t.memberId) : null;
+        return [t.purpose, t.note, member?.name]
+          .filter(Boolean)
+          .some((s) => foldText(s!).includes(needle));
+      });
+    }
+    items.sort((a, b) => {
+      if (a.txnDate !== b.txnDate) return a.txnDate < b.txnDate ? 1 : -1;
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    });
+    return items;
+  }
+
   function appendAudit(
     txn: Transaction,
     action: AuditLog["action"],
@@ -229,28 +253,10 @@ export function createInMemoryPorts(opts: InMemoryOptions = {}): AppPorts {
 
     transactions: {
       async listByFund(fundId, q: TxnQuery = {}) {
-        let items = [...transactions.values()].filter(
-          (t) => t.fundId === fundId,
-        );
-        if (q.type) items = items.filter((t) => t.type === q.type);
-        if (q.status) items = items.filter((t) => t.status === q.status);
-        if (q.category) items = items.filter((t) => t.category === q.category);
-        if (q.dateFrom) items = items.filter((t) => t.txnDate >= q.dateFrom!);
-        if (q.dateTo) items = items.filter((t) => t.txnDate <= q.dateTo!);
-        if (q.search) {
-          const needle = foldText(q.search);
-          items = items.filter((t) => {
-            const member = t.memberId ? members.get(t.memberId) : null;
-            return [t.purpose, t.note, member?.name]
-              .filter(Boolean)
-              .some((s) => foldText(s!).includes(needle));
-          });
-        }
-        items.sort((a, b) => {
-          if (a.txnDate !== b.txnDate) return a.txnDate < b.txnDate ? 1 : -1;
-          return b.createdAt.getTime() - a.createdAt.getTime();
-        });
-        return paginate(items, q.page, q.pageSize);
+        return paginate(filterSortTxns(fundId, q), q.page, q.pageSize);
+      },
+      async listAllByFund(fundId, filter = {}) {
+        return filterSortTxns(fundId, filter);
       },
       async getById(id) {
         return transactions.get(id) ?? null;

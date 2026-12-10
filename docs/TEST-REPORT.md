@@ -1,7 +1,7 @@
 # TEST-REPORT — Chiến lược & kết quả kiểm thử
 
-> Cập nhật: 03/12/2026. Nguồn ca kiểm thử: `tests/`, `e2e/`. Tiêu chí nghiệm thu
-> (AT-xx): [`03-phan-tich-yeu-cau.md`](03-phan-tich-yeu-cau.md) §11.
+> Cập nhật: 03/12/2026. Nguồn ca kiểm thử: `tests/`, `e2e/`. Mã AT-xx là tiêu chí
+> nghiệm thu của dự án (xác định ở giai đoạn phân tích yêu cầu).
 
 ## 1. Chiến lược kiểm thử (kim tự tháp)
 
@@ -11,15 +11,16 @@
 | **Use-case (ứng dụng)** | Vitest | Luồng funds/members/income/expense/edit-void/token-view/public-view/charts-filter/reconciliation/vietqr-fund + auth | 11 |
 | **Contract** | Vitest | **Cùng một bộ ca** chạy cho **cả 2 adapter** (in-memory & Supabase) → bảo đảm hành xử giống nhau | 2 (+`ports-contract.ts` dùng chung) |
 | **E2E** | Playwright (Chromium) | Luồng trọn trên trình duyệt thật: ghi thu; chống rò rỉ + thu hồi link; a11y + responsive | 3 |
+| **Stress (perf)** | Vitest | AT-N2: 200 TV / 2000 giao dịch — totals đúng + <10ms | 1 |
 
 ## 2. Kết quả (lệnh chạy thật)
 
 ```
-npm test        → Test Files 19 passed | 1 skipped (20)
-                  Tests      109 passed | 8 skipped (117)
+npm test        → Test Files 20 passed | 1 skipped (21)
+                  Tests      115 passed | 9 skipped (124)
 ```
-- 8 ca *skipped* = bộ **contract Supabase** (`tests/contract/supabase.contract.test.ts`) tự bỏ qua khi không nạp biến môi trường.
-- Khi nạp `.env.local` thật: `supabase.contract` **8/8 đạt** → tổng **117/117**.
+- 9 ca *skipped* = bộ **contract Supabase** (`tests/contract/supabase.contract.test.ts`) tự bỏ qua khi không nạp biến môi trường.
+- Khi nạp `.env.local` thật: `supabase.contract` đạt toàn bộ → tổng **124/124**.
   Lệnh: `set -a && . ./.env.local && set +a && npx vitest run tests/contract/supabase.contract.test.ts`
 
 ```
@@ -54,11 +55,11 @@ npm run build       → Compiled successfully (mọi route dynamic ƒ)
 | LCP | ≤ 2,5s | 100–124ms (localhost, chưa throttle) | **Đạt (tạm) — chưa Lighthouse mobile thật** |
 | A11y / tương phản | AA, a11y ≥ 90 | axe 0 lỗi nặng, 4 trang | **Đạt (proxy)** |
 | Responsive 360px | không cuộn ngang | đo `scrollWidth` | **Đạt** |
-| AT-N2 tải lớn | 200 TV / 2000 giao dịch mượt | — | **Chưa kiểm** (cap `pageSize:1000`) |
+| AT-N2 tải lớn | 200 TV / 2000 giao dịch mượt & đúng | stress test `tests/perf/stress.test.ts` | **Đạt (in-memory)** — totals đúng, <10ms; Supabase chưa load-test cloud |
 | AT-N7 Zalo | mở được trong Zalo | — | **Chưa kiểm** (chờ URL production) |
 
 ## 5. Khoảng trống & việc cần làm tiếp
 
 - Chạy **Lighthouse mobile throttle** trên URL production sau deploy → chốt LCP.
-- **Load test AT-N2** + bỏ cap `pageSize:1000` (xem [`RISKS.md`](RISKS.md) R7).
+- **Load test AT-N2 trên Supabase cloud thật** (>1000 giao dịch) để xác nhận vòng lặp phân lô của adapter (phần in-memory đã xong — xem [`RISKS.md`](RISKS.md) R7).
 - Kiểm **AT-N7** trên trình duyệt trong Zalo bằng điện thoại thật.

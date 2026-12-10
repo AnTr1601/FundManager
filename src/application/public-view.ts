@@ -49,8 +49,7 @@ export async function getFundOverview(
 ): Promise<FundOverview> {
   const fund = await ports.funds.getById(fundId);
   const members = await ports.members.listByFund(fundId, { activeOnly: true });
-  const page = await ports.transactions.listByFund(fundId, { pageSize: 1000 });
-  const txns = page.data;
+  const txns = await ports.transactions.listAllByFund(fundId);
 
   let contributedCount = 0;
   for (const m of members) {
@@ -127,8 +126,7 @@ export async function buildTokenView(
   const isPublic = kind === "public";
 
   const members = await ports.members.listByFund(fund.id, { activeOnly: true });
-  const page = await ports.transactions.listByFund(fund.id, { pageSize: 1000 });
-  const txns = page.data;
+  const txns = await ports.transactions.listAllByFund(fund.id);
   const target = fund.targetPerMember;
   const hasTarget = target > 0;
   const memberNames = new Map(members.map((m) => [m.id, m.name]));

@@ -53,7 +53,8 @@ Khung học phần; một người thực hiện. Ước lượng theo kích c�
 ## 5. Trạng thái hiện tại
 
 - **Code: hoàn tất T1–T32.** Chạy thật trên Supabase cloud.
-- **Chưa xong (cần môi trường/thao tác người dùng):** deploy Vercel thật; Lighthouse mobile throttle thật; load test AT-N2 (200 TV/2000 giao dịch). Xem [`RELEASE.md`](RELEASE.md).
+- **AT-N2 đã xử lý** (stress test in-memory 2000 giao dịch: totals đúng, <10ms); còn load-test trên Supabase cloud.
+- **Chưa xong (cần môi trường/thao tác người dùng):** deploy Vercel thật; Lighthouse mobile throttle thật; load-test AT-N2 trên cloud. Xem [`RELEASE.md`](RELEASE.md).
 
 ## 6. Cách tự tổ chức công việc (dự án cá nhân)
 
