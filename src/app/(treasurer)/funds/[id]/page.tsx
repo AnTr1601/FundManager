@@ -15,6 +15,7 @@ import type {
   AuditAction,
   ExpenseCategory,
   FundId,
+  TxnId,
   TxnStatus,
   TxnType,
 } from "@/domain/types";
@@ -22,10 +23,12 @@ import type { TxnFilter } from "@/ports";
 import { expenseByCategory } from "@/application/charts";
 import { formatMoney, formatDate } from "@/lib/format";
 import { methodLabel, categoryLabel, EXPENSE_CATEGORIES } from "@/lib/labels";
+import { pageSlice } from "@/lib/paginate";
 import { IncomeForm } from "./income-form";
 import { ExpenseForm } from "./expense-form";
 import { MemberQR } from "./member-qr";
 import { CopyField } from "./copy-field";
+import { ReceiptViewer } from "./receipt-viewer";
 import { listPendingForOwner } from "@/application/reconciliation";
 import {
   addMembersAction,
@@ -151,6 +154,36 @@ export default async function FundDetailPage({
       query.dateTo ||
       query.search,
   );
+
+  // T21: phân trang danh sách giao dịch 20/trang (số dư/chart vẫn từ toàn bộ).
+  const TXN_PAGE_SIZE = 20;
+  const txnPage = pageSlice(filtered, Number(firstStr(sp.tp) ?? 1), TXN_PAGE_SIZE);
+
+  // T21: chỉ resolve URL ảnh chứng từ cho các giao dịch trên trang hiện tại.
+  const receiptUrls = new Map<TxnId, string[]>();
+  for (const t of txnPage.items) {
+    if (t.attachments.length > 0) {
+      receiptUrls.set(
+        t.id,
+        await Promise.all(
+          t.attachments.map((a) => ports.storage.signedUrl(a.storagePath)),
+        ),
+      );
+    }
+  }
+
+  // Giữ nguyên bộ lọc khi chuyển trang, chỉ đổi `tp`.
+  function txnPageHref(target: number): string {
+    const qs = new URLSearchParams();
+    if (fType) qs.set("f_type", fType);
+    if (fStatus) qs.set("f_status", fStatus);
+    if (fCat) qs.set("f_category", fCat);
+    if (fFrom) qs.set("f_from", fFrom);
+    if (fTo) qs.set("f_to", fTo);
+    if (fQ) qs.set("f_q", fQ);
+    qs.set("tp", String(target));
+    return `/funds/${fund.id}?${qs.toString()}`;
+  }
 
   return (
     <div className="space-y-8">
@@ -624,12 +657,13 @@ export default async function FundDetailPage({
           </p>
         ) : (
           <ul className="divide-y divide-border rounded-xl border border-border">
-            {filtered.map((t) => {
+            {txnPage.items.map((t) => {
               const voided = t.status === "voided";
               const who =
                 t.type === "income"
                   ? (memberNames.get(t.memberId!) ?? "Khoản thu")
                   : (t.purpose ?? "Khoản chi");
+              const receipts = receiptUrls.get(t.id) ?? [];
               const meta = [
                 formatDate(t.txnDate),
                 t.type === "expense" ? categoryLabel(t.category) : "",
@@ -667,6 +701,10 @@ export default async function FundDetailPage({
                       {formatMoney(t.amount)}
                     </span>
                   </div>
+
+                  {receipts.length > 0 && (
+                    <ReceiptViewer urls={receipts} label={who} />
+                  )}
 
                   {!voided && (
                     <div className="flex flex-wrap gap-4 text-sm">
@@ -782,6 +820,41 @@ export default async function FundDetailPage({
               );
             })}
           </ul>
+        )}
+
+        {txnPage.totalPages > 1 && (
+          <nav
+            aria-label="Phân trang giao dịch"
+            className="flex items-center justify-between gap-3 text-sm"
+          >
+            {txnPage.page > 1 ? (
+              <Link
+                href={txnPageHref(txnPage.page - 1)}
+                className="btn btn-ghost btn-sm"
+              >
+                ‹ Trang trước
+              </Link>
+            ) : (
+              <span className="btn btn-ghost btn-sm pointer-events-none opacity-40">
+                ‹ Trang trước
+              </span>
+            )}
+            <span className="tabular-nums text-muted-foreground">
+              Trang {txnPage.page}/{txnPage.totalPages}
+            </span>
+            {txnPage.page < txnPage.totalPages ? (
+              <Link
+                href={txnPageHref(txnPage.page + 1)}
+                className="btn btn-ghost btn-sm"
+              >
+                Trang sau ›
+              </Link>
+            ) : (
+              <span className="btn btn-ghost btn-sm pointer-events-none opacity-40">
+                Trang sau ›
+              </span>
+            )}
+          </nav>
         )}
       </section>
 
