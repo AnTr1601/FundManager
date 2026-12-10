@@ -2,11 +2,10 @@ import { redirect } from "next/navigation";
 import { DEV_USERS } from "@/lib/auth/constants";
 import { setSession } from "@/lib/auth/session";
 import { supabaseConfigured } from "@/lib/supabase/server";
+import { resolveBackend } from "@/lib/container";
 import { GoogleButton } from "./google-button";
-
-function safeNext(value: unknown): string {
-  return typeof value === "string" && value.startsWith("/") ? value : "/funds";
-}
+import { EmailPasswordAuth } from "./email-password-auth";
+import { safeNext } from "./safe-next";
 
 export default async function LoginPage({
   searchParams,
@@ -15,7 +14,10 @@ export default async function LoginPage({
 }) {
   const { next } = await searchParams;
   const dest = safeNext(next);
-  const isSupabase = supabaseConfigured();
+  // Giao diện đăng nhập phải khớp với backend DỮ LIỆU đang chạy (DATA_BACKEND),
+  // không chỉ việc có khai báo biến Supabase hay không — nếu không, đăng nhập
+  // Google trong khi dữ liệu chạy in-memory sẽ tạo phiên không khớp với adapter.
+  const isSupabase = resolveBackend() === "supabase" && supabaseConfigured();
 
   async function login(formData: FormData) {
     "use server";
@@ -38,23 +40,29 @@ export default async function LoginPage({
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight">Quỹ Minh Bạch</h1>
           <p className="text-sm text-muted-foreground">
-            Chọn một thủ quỹ (bản thử) để vào khu quản trị. Bản chính thức sẽ
-            đăng nhập bằng Google.
+            {isSupabase
+              ? "Đăng nhập bằng Google hoặc email & mật khẩu để vào khu quản trị."
+              : "Đăng nhập/đăng ký bằng email & mật khẩu, hoặc chọn một thủ quỹ thử."}
           </p>
         </div>
       </div>
 
       {isSupabase && (
-        <div className="card p-4">
+        <div className="card space-y-3 p-4">
           <GoogleButton next={dest} />
+          <p className="text-center text-xs text-muted-foreground">
+            — hoặc dùng email &amp; mật khẩu —
+          </p>
         </div>
       )}
+
+      <EmailPasswordAuth next={dest} />
 
       <form action={login} className="card space-y-2 p-4">
         <input type="hidden" name="next" value={dest} />
         <fieldset className="space-y-2">
           <legend className="mb-1 px-1 text-xs font-medium text-muted-foreground">
-            {isSupabase ? "Hoặc đăng nhập nhanh (dev)" : "Thủ quỹ giả lập"}
+            {isSupabase ? "Hoặc đăng nhập nhanh (dev)" : "Hoặc chọn thủ quỹ giả lập"}
           </legend>
           {DEV_USERS.map((u) => (
             <button
