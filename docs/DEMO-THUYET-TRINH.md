@@ -86,7 +86,7 @@
 - **Rủi ro:** sổ 7 rủi ro ([`RISKS.md`](RISKS.md)); R1 (RLS) đã kiểm anon → *permission denied*; R7 (dữ liệu lớn) **đã xử lý** bằng `listAllByFund` + stress test, còn load-test cloud.
 
 ### C4. "Kiểm chứng chất lượng thế nào? Hạn chế còn lại?"
-- **Kiểm chứng:** quality gate mỗi commit (typecheck/lint/test/build); test-first; **contract test chung** 2 adapter; E2E Playwright; axe-core; và công cụ thật (quét QR, curl webhook, anon SQL). Số liệu: 117 test + 3 E2E xanh, axe 0 lỗi nặng, JS<250KB.
+- **Kiểm chứng:** quality gate mỗi commit (typecheck/lint/test/build); test-first; **contract test chung** 2 adapter; E2E Playwright; axe-core; và công cụ thật (quét QR, curl webhook, anon SQL). Số liệu: 124 test (gồm stress AT-N2) + 3 E2E xanh, axe 0 lỗi nặng, JS<250KB.
 - **Hạn chế:** chưa deploy thật → chưa đo Lighthouse mobile & AT-N7 (Zalo); AT-N2 đã stress-test in-memory, chưa load-test cloud; webhook còn mô phỏng.
 
 ---
