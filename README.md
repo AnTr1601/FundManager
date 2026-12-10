@@ -57,9 +57,21 @@ lẫn Supabase, đảm bảo hai adapter hành xử giống nhau.
 
 ## Webhook đối soát tự động
 
-`POST /api/bank-webhook` nhận giao dịch ngân hàng (payload linh hoạt: `ref`/`id`,
-`amount`, `content`/`description`). Đặt `BANK_WEBHOOK_SECRET` để bật xác thực
-header `x-webhook-secret`. Ghép dịch vụ thật (Casso/SePay) chỉ cần map payload.
+`POST /api/bank-webhook` nhận giao dịch ngân hàng và tự khớp theo nội dung CK.
+Chọn nhà cung cấp qua query `?provider=` — mỗi nhà cung cấp có cách xác thực và
+ánh xạ payload riêng (`src/adapters/bank/`), còn lõi khớp/đối soát dùng chung:
+
+| `?provider=` | Xác thực (header) | Env bí mật | Payload |
+| --- | --- | --- | --- |
+| *(mặc định)* `generic` | `x-webhook-secret` | `BANK_WEBHOOK_SECRET` | tự mô tả: `ref`/`id`, `amount`, `content`/`description` — dùng cho mô phỏng |
+| `sepay` | `Authorization: Apikey <key>` | `SEPAY_API_KEY` | object đơn, chỉ nhận `transferType="in"` |
+| `casso` | `Secure-Token: <token>` | `CASSO_SECURE_TOKEN` | lô `{ data: [ … ] }`, nhiều giao dịch/lần |
+
+Casso chỉ nhận giao dịch tiền vào (`amount > 0`). Mã chống trùng gắn tiền tố nhà
+cung cấp (`sepay:`/`casso:`) nên không đụng nhau. Chưa đặt env bí mật tương ứng
+thì webhook **không bắt buộc xác thực** (tiện chạy dev/mô phỏng). Trong bảng điều
+khiển Casso/SePay, trỏ webhook tới `https://<app>/api/bank-webhook?provider=casso`
+(hoặc `=sepay`) và dán đúng token/API key vào env.
 
 ## Triển khai (Vercel)
 
@@ -72,7 +84,7 @@ header `x-webhook-secret`. Ghép dịch vụ thật (Casso/SePay) chỉ cần ma
    - `NEXT_PUBLIC_SUPABASE_URL` — `https://<ref>.supabase.co`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY` *(secret — chỉ server)*
-   - `BANK_WEBHOOK_SECRET` *(tùy chọn, bật xác thực webhook)*
+   - `BANK_WEBHOOK_SECRET` / `SEPAY_API_KEY` / `CASSO_SECURE_TOKEN` *(tùy chọn — bật xác thực webhook đối soát theo nhà cung cấp)*
 3. **Supabase → Authentication → URL Configuration**:
    - *Site URL* = `https://<app>.vercel.app`
    - *Redirect URLs* thêm `https://<app>.vercel.app/auth/callback`

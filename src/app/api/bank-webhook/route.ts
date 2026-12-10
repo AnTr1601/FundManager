@@ -1,54 +1,60 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getPortsReady } from "@/lib/container";
 import { ingestBankTransaction } from "@/application/reconciliation";
+import { parseWebhook } from "@/adapters/bank/parsers";
+import { verifyWebhookAuth } from "@/adapters/bank/auth";
+import type { BankProvider } from "@/adapters/bank/types";
 
 /**
  * Webhook nhận giao dịch ngân hàng đến (đối soát tự động, US-22/FR-20).
- * Payload linh hoạt để dễ ghép Casso/SePay sau: chấp nhận nhiều tên trường.
- * Có thể bật xác thực bằng BANK_WEBHOOK_SECRET (header x-webhook-secret).
+ * Chọn nhà cung cấp qua `?provider=sepay|casso` (mặc định `generic` cho mô phỏng
+ * và payload tự mô tả). Mỗi nhà cung cấp có cách xác thực + ánh xạ payload riêng
+ * (xem src/adapters/bank). Casso có thể gửi nhiều giao dịch trong một lần gọi.
  */
+function resolveProvider(req: NextRequest): BankProvider {
+  const p = (req.nextUrl.searchParams.get("provider") ?? "").toLowerCase();
+  return p === "sepay" || p === "casso" ? p : "generic";
+}
+
 export async function POST(req: NextRequest) {
-  const secret = process.env.BANK_WEBHOOK_SECRET;
-  if (secret && req.headers.get("x-webhook-secret") !== secret) {
-    return NextResponse.json({ ok: false, error: "unauthorized" }, {
-      status: 401,
-    });
+  const provider = resolveProvider(req);
+
+  const auth = verifyWebhookAuth(provider, (n) => req.headers.get(n));
+  if (!auth.ok) {
+    return NextResponse.json(
+      { ok: false, error: auth.reason },
+      { status: 401 },
+    );
   }
 
   let body: Record<string, unknown>;
   try {
     body = (await req.json()) as Record<string, unknown>;
   } catch {
-    return NextResponse.json({ ok: false, error: "invalid json" }, {
-      status: 400,
-    });
+    return NextResponse.json(
+      { ok: false, error: "invalid json" },
+      { status: 400 },
+    );
   }
 
-  const pick = (...keys: string[]): unknown => {
-    for (const k of keys) if (body[k] != null) return body[k];
-    return undefined;
-  };
-
-  const externalRef = String(
-    pick("ref", "id", "referenceCode", "tid") ?? "",
-  ).trim();
-  const content = String(
-    pick("content", "description", "addInfo", "note") ?? "",
-  ).trim();
-  const amount = Math.round(Number(pick("amount", "transferAmount") ?? 0));
-
-  if (!externalRef || !Number.isFinite(amount) || amount <= 0) {
+  const events = parseWebhook(provider, body);
+  if (events.length === 0) {
     return NextResponse.json(
-      { ok: false, error: "missing ref/amount" },
+      { ok: false, error: "no valid incoming transactions" },
       { status: 400 },
     );
   }
 
   const ports = await getPortsReady();
-  const result = await ingestBankTransaction(ports, {
-    externalRef,
-    amount,
-    content,
+  const results = [];
+  for (const ev of events) {
+    const r = await ingestBankTransaction(ports, ev);
+    results.push({ externalRef: ev.externalRef, ...r });
+  }
+  return NextResponse.json({
+    ok: true,
+    provider,
+    count: results.length,
+    results,
   });
-  return NextResponse.json({ ok: true, ...result });
 }
