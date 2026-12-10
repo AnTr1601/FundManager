@@ -345,8 +345,12 @@ export function createInMemoryPorts(opts: InMemoryOptions = {}): AppPorts {
         return { storagePath, sizeBytes: size };
       },
       async signedUrl(storagePath) {
-        // In-memory: trả lại chính đường dẫn (UI giai đoạn đầu chỉ cần placeholder).
-        return storagePath;
+        // In-memory: dựng data: URL base64 từ Blob đã lưu để ảnh hiển thị được
+        // ngay (demo/E2E) mà không cần kho ngoài. Thiếu blob → trả lại đường dẫn.
+        const blob = inMemoryBlobs.get(storagePath);
+        if (!blob) return storagePath;
+        const base64 = Buffer.from(await blob.arrayBuffer()).toString("base64");
+        return `data:${blob.type || "image/jpeg"};base64,${base64}`;
       },
     },
 
