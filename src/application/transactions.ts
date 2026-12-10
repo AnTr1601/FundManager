@@ -228,17 +228,26 @@ export interface MemberQR {
   payload: string;
 }
 
+/** QR chung của quỹ: chỉ tiền tố, không tên, không số tiền (đối soát thủ công). */
+export interface FundQR {
+  /** Nội dung chuyển khoản gợi ý (chỉ tiền tố; rỗng nếu quỹ chưa đặt tiền tố). */
+  content: string;
+  payload: string;
+}
+
 /**
- * Sinh QR đóng tiền cho từng thành viên đang tham gia (FR-19; AT-34).
- * configured = false nếu quỹ chưa gắn tài khoản ngân hàng.
+ * Sinh QR đóng tiền (FR-19; AT-34). configured = false nếu quỹ chưa gắn tài khoản.
+ * - `items`: QR RIÊNG mỗi thành viên (nội dung có tên → tự ghi khoản thu).
+ * - `fundQr`: QR CHUNG của quỹ (chỉ tiền tố → mọi người dùng chung, giao dịch vào
+ *   "Chờ đối soát" để thủ quỹ gán tay).
  */
 export async function buildMemberQRs(
   ports: AppPorts,
   fundId: FundId,
-): Promise<{ configured: boolean; items: MemberQR[] }> {
+): Promise<{ configured: boolean; items: MemberQR[]; fundQr: FundQR | null }> {
   const fund = await ports.funds.getById(fundId);
   if (!fund || !fund.bankBin || !fund.bankAccountNumber) {
-    return { configured: false, items: [] };
+    return { configured: false, items: [], fundQr: null };
   }
   const prefix = fund.transferPrefix ?? "";
   const rows = await listMembersForIncome(ports, fundId);
@@ -253,7 +262,18 @@ export async function buildMemberQRs(
     });
     return { id: r.id, name: r.name, amount, content, payload };
   });
-  return { configured: true, items };
+
+  const fundContent = buildTransferContent(prefix, "");
+  const fundQr: FundQR = {
+    content: fundContent,
+    payload: buildVietQR({
+      bankBin: fund.bankBin,
+      accountNumber: fund.bankAccountNumber,
+      content: fundContent || undefined,
+    }),
+  };
+
+  return { configured: true, items, fundQr };
 }
 
 /** Danh mục của khoản chi gần nhất, để prefill form (FR-06.3). */

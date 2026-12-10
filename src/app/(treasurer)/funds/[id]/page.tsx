@@ -24,11 +24,13 @@ import { expenseByCategory } from "@/application/charts";
 import { formatMoney, formatDate } from "@/lib/format";
 import { methodLabel, categoryLabel, EXPENSE_CATEGORIES } from "@/lib/labels";
 import { pageSlice } from "@/lib/paginate";
+import { VIETNAM_BANKS } from "@/lib/banks";
 import { IncomeForm } from "./income-form";
 import { ExpenseForm } from "./expense-form";
-import { MemberQR } from "./member-qr";
+import { FundQR } from "./fund-qr";
 import { CopyField } from "./copy-field";
 import { ReceiptViewer } from "./receipt-viewer";
+import { BankPicker } from "./bank-picker";
 import { listPendingForOwner } from "@/application/reconciliation";
 import {
   addMembersAction,
@@ -305,22 +307,14 @@ export default async function FundDetailPage({
         <h2 className="text-lg font-semibold">Tài khoản nhận tiền (VietQR)</h2>
         <form
           action={updateFundBankAction}
-          className="grid gap-3 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
         >
           <input type="hidden" name="fundId" value={fund.id} />
           <div className="space-y-1">
-            <label htmlFor="bankBin" className="block text-sm font-medium">
-              Mã BIN ngân hàng <span className="text-danger">*</span>
-            </label>
-            <input
-              id="bankBin"
-              name="bankBin"
-              defaultValue={fund.bankBin ?? ""}
-              required
-              inputMode="numeric"
-              placeholder="VD: 970436 (Vietcombank)"
-              className="input"
-            />
+            <span className="block text-sm font-medium">
+              Ngân hàng <span className="text-danger">*</span>
+            </span>
+            <BankPicker banks={VIETNAM_BANKS} defaultBin={fund.bankBin ?? ""} />
           </div>
           <div className="space-y-1">
             <label
@@ -381,13 +375,13 @@ export default async function FundDetailPage({
         </form>
 
         <div className="space-y-2">
-          <h3 className="font-medium">Mã QR đóng tiền</h3>
-          {qr.configured ? (
-            <MemberQR items={qr.items} />
+          <h3 className="font-medium">Mã QR đóng tiền (chung cho cả nhóm)</h3>
+          {qr.configured && qr.fundQr ? (
+            <FundQR content={qr.fundQr.content} payload={qr.fundQr.payload} />
           ) : (
             <p className="text-foreground/60">
               Chưa gắn tài khoản ngân hàng. Điền thông tin ở trên và lưu để hiện
-              mã QR đóng tiền cho thành viên.
+              mã QR đóng tiền cho cả nhóm.
             </p>
           )}
         </div>
@@ -417,6 +411,12 @@ export default async function FundDetailPage({
                     {formatMoney(p.amount)} · {p.reason}
                   </p>
                 </div>
+                {activeMembers.length === 0 && (
+                  <p className="text-xs text-amber-700 dark:text-amber-500">
+                    Quỹ chưa có thành viên đang tham gia để gán. Hãy thêm thành
+                    viên ở mục “Thành viên” bên dưới, rồi quay lại duyệt.
+                  </p>
+                )}
                 <div className="flex flex-wrap items-end gap-2">
                   <form
                     action={resolvePendingAction}
@@ -430,10 +430,13 @@ export default async function FundDetailPage({
                         name="memberId"
                         required
                         defaultValue=""
-                        className="block rounded-md border border-border bg-surface px-2 py-1"
+                        disabled={activeMembers.length === 0}
+                        className="block rounded-md border border-border bg-surface px-2 py-1 disabled:opacity-50"
                       >
                         <option value="" disabled>
-                          — Chọn —
+                          {activeMembers.length === 0
+                            ? "— Chưa có thành viên —"
+                            : "— Chọn —"}
                         </option>
                         {activeMembers.map((m) => (
                           <option key={m.id} value={m.id}>
@@ -442,7 +445,11 @@ export default async function FundDetailPage({
                         ))}
                       </select>
                     </label>
-                    <button type="submit" className="btn btn-primary btn-sm">
+                    <button
+                      type="submit"
+                      disabled={activeMembers.length === 0}
+                      className="btn btn-primary btn-sm disabled:opacity-50"
+                    >
                       Duyệt thành khoản thu
                     </button>
                   </form>

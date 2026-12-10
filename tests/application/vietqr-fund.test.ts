@@ -52,6 +52,20 @@ describe("buildMemberQRs (AT-34)", () => {
     const qr = await buildMemberQRs(ports, fundId);
     expect(qr.configured).toBe(false);
     expect(qr.items).toEqual([]);
+    expect(qr.fundQr).toBeNull();
+  });
+
+  it("QR chung của quỹ: nội dung chỉ tiền tố, KHÔNG kèm số tiền", async () => {
+    const { ports, fundId } = await setup();
+    await updateFundBank(ports, OWNER, fundId, bank);
+    const qr = await buildMemberQRs(ports, fundId);
+    expect(qr.fundQr).not.toBeNull();
+    expect(qr.fundQr!.content).toBe("QUY12A1"); // chỉ tiền tố, không tên
+    expect(qr.fundQr!.payload.startsWith("000201")).toBe(true);
+    expect(qr.fundQr!.payload).toContain("QRIBFTTA");
+    // QR tĩnh: không có tag số tiền (54...)
+    expect(qr.fundQr!.payload).not.toContain("5405");
+    expect(qr.fundQr!.payload).not.toContain("5406");
   });
 
   it("mức 100k, đã đóng 30k → QR số tiền 70.000, nội dung 'QUY12A1 AN'", async () => {
