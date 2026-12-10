@@ -7,6 +7,7 @@ import {
   supabaseConfigured,
 } from "@/lib/supabase/server";
 import { SESSION_COOKIE, findDevUser } from "./constants";
+import { findLocalUserById } from "./local-users";
 
 /**
  * Hiện thực AuthPort ở lớp Next: danh tính thủ quỹ hiện tại lấy từ cookie phiên.
@@ -22,7 +23,8 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     }
   }
   const store = await cookies();
-  return findDevUser(store.get(SESSION_COOKIE)?.value);
+  const id = store.get(SESSION_COOKIE)?.value;
+  return findDevUser(id) ?? findLocalUserById(id);
 }
 
 /** Đặt cookie phiên cho user dev (gọi trong Server Action của trang /login). */
