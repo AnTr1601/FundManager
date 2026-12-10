@@ -219,6 +219,10 @@ Hình 2 minh họa luồng ghi khoản thu (thủ công & qua webhook) và cơ c
 
 ### 3.3. Thiết kế dữ liệu
 
+Quan hệ giữa các bảng xem **Hình 3**.
+
+![Hình 3. Sơ đồ quan hệ dữ liệu (ER) — 7 bảng](images/so-do-database.png)
+
 **7 bảng** (DDL `supabase/migrations/0001_schema.sql`):
 
 | Bảng | Vai trò | Cột chính |
