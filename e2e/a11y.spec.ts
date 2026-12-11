@@ -57,9 +57,13 @@ test("a11y + responsive 360px: login / funds / chi tiết / công khai", async (
   await scan(page, "fund detail", bag);
   await expectNoHScroll(page);
 
-  // 4) Bật link công khai rồi quét trang token công khai
+  // 4) Bật link công khai rồi quét trang token công khai (tab "Thu tiền")
+  await page.getByRole("tab", { name: /Thu tiền/ }).click();
   const toggle = page.getByRole("button", { name: /Đang (tắt|bật)/ });
-  if ((await toggle.innerText()).includes("tắt")) await toggle.click();
+  if ((await toggle.innerText()).includes("tắt")) {
+    await toggle.click();
+    await page.getByRole("tab", { name: /Thu tiền/ }).click();
+  }
   const publicPath = await page
     .getByLabel("Link công khai (ẩn tên thành viên & chứng từ)")
     .inputValue();

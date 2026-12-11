@@ -27,11 +27,13 @@ async function createFund(page: import("@playwright/test").Page, name: string) {
 test("ghi khoản thu kèm ảnh → xem chứng từ toàn màn hình", async ({ page }) => {
   await createFund(page, "Quỹ Ảnh");
 
+  await page.getByRole("tab", { name: /Thành viên/ }).click();
   await page.getByLabel(/Dán danh sách/).fill("An");
   await page.getByRole("button", { name: "Thêm thành viên" }).click();
   await expect(page.getByText(/Đã thêm 1 thành viên/)).toBeVisible();
 
   // Ghi khoản thu chuyển khoản kèm ảnh chứng từ (ảnh bắt buộc với chuyển khoản).
+  await page.getByRole("tab", { name: "Giao dịch" }).click();
   await page.getByLabel("Thành viên đóng tiền").selectOption({ label: "An" });
   await page.locator("#amount").fill("100000");
   await page.getByRole("radio", { name: "Chuyển khoản" }).check();
@@ -62,12 +64,14 @@ test("hơn 20 giao dịch → danh sách phân trang 20/trang", async ({ page })
   test.setTimeout(120_000);
   await createFund(page, "Quỹ Phân Trang");
 
+  await page.getByRole("tab", { name: /Thành viên/ }).click();
   await page.getByLabel(/Dán danh sách/).fill("An");
   await page.getByRole("button", { name: "Thêm thành viên" }).click();
   await expect(page.getByText(/Đã thêm 1 thành viên/)).toBeVisible();
 
   // Ghi 21 khoản thu tiền mặt (không cần ảnh) để vượt 1 trang. Chờ số đếm ở
   // tiêu đề "Giao dịch (N)" tăng để tránh bám vào thông báo thành công còn sót.
+  await page.getByRole("tab", { name: "Giao dịch" }).click();
   for (let i = 0; i < 21; i++) {
     await page.getByLabel("Thành viên đóng tiền").selectOption({ label: "An" });
     await page.locator("#amount").fill("1000");

@@ -18,7 +18,8 @@ test("chọn ngân hàng qua cửa sổ tìm kiếm rồi lưu tài khoản", as
     page.getByRole("heading", { name: "Quỹ Ngân Hàng" }),
   ).toBeVisible();
 
-  // Mở cửa sổ chọn ngân hàng.
+  // Mở cửa sổ chọn ngân hàng (tab "Thu tiền & chia sẻ").
+  await page.getByRole("tab", { name: /Thu tiền/ }).click();
   await page.getByRole("button", { name: /Chọn ngân hàng/ }).click();
   const dialog = page.getByRole("dialog", { name: "Chọn ngân hàng" });
   await expect(dialog).toBeVisible();

@@ -21,12 +21,14 @@ test("tạo quỹ → thêm thành viên → ghi khoản thu tiền mặt", asyn
   await page.getByRole("link", { name: "Quỹ E2E" }).click();
   await expect(page.getByRole("heading", { name: "Quỹ E2E" })).toBeVisible();
 
-  // Thêm thành viên bằng cách dán danh sách.
+  // Thêm thành viên (tab "Thành viên").
+  await page.getByRole("tab", { name: /Thành viên/ }).click();
   await page.getByLabel(/Dán danh sách/).fill("An\nBình\nChi");
   await page.getByRole("button", { name: "Thêm thành viên" }).click();
   await expect(page.getByText(/Đã thêm 3 thành viên/)).toBeVisible();
 
-  // Ghi một khoản thu tiền mặt 50.000đ.
+  // Ghi một khoản thu tiền mặt 50.000đ (tab "Giao dịch").
+  await page.getByRole("tab", { name: "Giao dịch" }).click();
   await page.getByLabel("Thành viên đóng tiền").selectOption({ label: "An" });
   await page.locator("#amount").fill("50000");
   await page.getByRole("radio", { name: "Tiền mặt" }).check();
