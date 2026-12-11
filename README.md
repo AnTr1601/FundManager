@@ -95,9 +95,6 @@ khiển Casso/SePay, trỏ webhook tới `https://<app>/api/bank-webhook?provide
 
 ## Tài liệu
 
-**Báo cáo học phần:** [`docs/BAO-CAO.md`](docs/BAO-CAO.md) ·
-**Thuyết trình/demo:** [`docs/DEMO-THUYET-TRINH.md`](docs/DEMO-THUYET-TRINH.md)
-
 **Hồ sơ dự án:**
 [`PROJECT.md`](docs/PROJECT.md) (mục tiêu/phạm vi) ·
 [`PLAN.md`](docs/PLAN.md) (kế hoạch/mốc) ·
